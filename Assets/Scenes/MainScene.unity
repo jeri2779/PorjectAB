@@ -572,6 +572,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
   inputReader: {fileID: 1953772393}
   moveSpeed: 20
+  slowSpeed: 10
 --- !u!114 &1953772393
 MonoBehaviour:
   m_ObjectHideFlags: 0

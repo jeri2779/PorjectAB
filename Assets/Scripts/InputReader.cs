@@ -7,7 +7,11 @@ public class InputReader : MonoBehaviour
     // 입력 설정에서 찾을 이동 액션 이름 ("액션맵/액션")
     private const string MoveActionName = "Player/Move";
 
+    // 입력 설정에서 찾을 저속 액션 이름 ("액션맵/액션")
+    private const string FocusActionName = "Player/Focus";
+
     private InputAction moveAction;
+    private InputAction focusAction;
 
     // 이동 방향 (키보드 대각선은 입력 설정이 길이 1로 맞춰 준다)
     public Vector2 MoveInput
@@ -18,9 +22,19 @@ public class InputReader : MonoBehaviour
         }
     }
 
+    // 저속 키(왼쪽 Shift)를 누르고 있는지
+    public bool IsFocusing
+    {
+        get
+        {
+            return focusAction.IsPressed();
+        }
+    }
+
     // 시작할 때 한 번: 이동 액션을 찾아 둔다
     private void Awake()
     {
-        moveAction = InputSystem.actions.FindAction(MoveActionName);
+        moveAction  = InputSystem.actions.FindAction(MoveActionName);
+        focusAction = InputSystem.actions.FindAction(FocusActionName);
     }
 }
