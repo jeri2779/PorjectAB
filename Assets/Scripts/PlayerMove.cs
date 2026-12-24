@@ -12,6 +12,10 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float moveSpeed = 12f;
 
+    // 저속 이동 속도 (초당 유닛, Shift를 누르는 동안)
+    [SerializeField]
+    private float slowSpeed = 6f;
+
     // 규칙 담당이 알려 준, 지금 닿아 있는 벽 방향 (예: 위 벽 = (0, 1))
     private Vector2 blockedSide;
 
@@ -26,9 +30,23 @@ public class PlayerMove : MonoBehaviour
     {
         Vector2 inputDirection = inputReader.MoveInput;
         Vector2 moveDirection  = DropBlockedAxis(inputDirection);
-        Vector3 moveDelta      = moveDirection * moveSpeed * Time.deltaTime;
+        float currentSpeed     = PickMoveSpeed();
+        Vector3 moveDelta      = moveDirection * currentSpeed * Time.deltaTime;
 
         transform.position += moveDelta;
+    }
+
+    // Shift를 누르는 동안은 저속, 아니면 일반 속도를 돌려준다
+    private float PickMoveSpeed()
+    {
+        bool isFocusing = inputReader.IsFocusing;
+
+        if (isFocusing)
+        {
+            return slowSpeed;
+        }
+
+        return moveSpeed;
     }
 
     // 닿은 벽 쪽으로 미는 축을 뺀 방향을 돌려준다
