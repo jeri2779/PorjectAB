@@ -236,12 +236,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 274141813}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3ecc90f68e6b22046874e762f133fbaa, type: 3}
+  m_Script: {fileID: 11500000, guid: 197a433e019d4c9dbc447a014bb644c7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AreaKeeper
+  m_EditorClassIdentifier: Assembly-CSharp::GameSetup
   playArea: {fileID: 1665604721}
-  keepTarget: {fileID: 1953772394}
-  targetMover: {fileID: 1953772392}
+  areaLayout: {fileID: 519420033}
+  inputReader: {fileID: 1953772393}
+  playerMove: {fileID: 1953772392}
+  pointView: {fileID: 348346068}
 --- !u!4 &274141815
 Transform:
   m_ObjectHideFlags: 0
@@ -302,7 +304,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9570beb0046cddb4fb2420b9d8d48930, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitPointView
-  inputReader: {fileID: 1953772393}
   pointRenderer: {fileID: 348346069}
 --- !u!212 &348346069
 SpriteRenderer:
@@ -513,7 +514,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cc23ce62992711489b51f74574f358e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayAreaLayout
-  playArea: {fileID: 1665604721}
   gameCamera: {fileID: 519420031}
   skyBackground: {fileID: 182475681}
 --- !u!1 &619394800
@@ -676,9 +676,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c10671354ed5be342bd307ebb4ccb1b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMove
-  inputReader: {fileID: 1953772393}
+  bodyRenderer: {fileID: 1953772394}
   moveSpeed: 20
   slowSpeed: 10
+  tapSpeed: 3.75
+  tapTime: 0.05
 --- !u!114 &1953772393
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,13 +1,10 @@
-using System;
 using UnityEngine;
 
 // 기체 이동
-// AreaKeeper에서 전달한 방향으로 이동 제한
 public class PlayerMove : MonoBehaviour
 {
-    // 이동 입력
     [SerializeField]
-    private InputReader inputReader;
+    private SpriteRenderer bodyRenderer;
 
     // 일반 속도 (유닛/초)
     [SerializeField]
@@ -26,89 +23,110 @@ public class PlayerMove : MonoBehaviour
     private float tapTime = 0.05f;
 
     private MoveSpeed speedControl;
+    private AreaKeeper area;
 
-    // 닿은 벽 방향 (위쪽은 0, 1)
-    private Vector2 blockedSide;
-
-    // 실제 이동 알림
-    public event Action Moved;
-
-    // 벽 방향 저장
-    public void SetBlocked(Vector2 touchSide)
+    // 이동 속도, 기체 이동 범위 준비
+    public void Prepare(Rect bounds)
     {
-        blockedSide = touchSide;
-    }
-
-    // 이동 속도 설정 전달
-    private void Awake()
-    {
+        Vector2 halfSize = bodyRenderer.bounds.extents;
         speedControl = new MoveSpeed(moveSpeed, slowSpeed, tapSpeed, tapTime);
+        area = new AreaKeeper(bounds, halfSize);
     }
 
-    // 저속 입력 구독, 초기 속도 설정
-    private void OnEnable()
+    // 초기 배치 또는 위치 재설정 후 벽 접촉 복원
+    public void SyncContact()
     {
-        inputReader.FocusChanged += speedControl.SetFocus;
-        speedControl.SetFocus(inputReader.IsFocusing);
+        ApplyMove(0f);
+        SetMoveEnabled();
     }
 
-    // 저속 입력 구독 해제, 입력 유지 시간 초기화
-    private void OnDisable()
+    // 방향 입력에 따른 이동 시작, 정지
+    public void SetMove(Vector2 axis)
     {
-        inputReader.FocusChanged -= speedControl.SetFocus;
+        if (axis == Vector2.zero)
+        {
+            StopMove();
+            return;
+        }
+
+        area.SetInput(axis);
+        SetMoveEnabled();
+    }
+
+    // 연타 구간 이후 저속 적용 여부 설정
+    public void SetFocus(bool pressed)
+    {
+        speedControl.SetFocus(pressed);
+    }
+
+    // 입력 해제 시 연타 시간 초기화
+    public void StopMove()
+    {
+        area.SetInput(Vector2.zero);
         speedControl.ResetHold();
+        enabled = false;
     }
 
-    // 막힌 축을 제외하고 이동
+    // 이동 반복 활성화 여부 설정
+    private void SetMoveEnabled()
+    {
+        if (area.CanMove)
+        {
+            enabled = true;
+            return;
+        }
+
+        if (!area.HasInput)
+        {
+            enabled = false;
+            return;
+        }
+
+        // 벽에 막혀도 연타 구간까지 시간 누적
+        enabled = speedControl.IsTapping;
+    }
+
+    // 이동 시간 전달
     private void Update()
     {
-        Vector2 inputDirection = inputReader.MoveInput;
-        Vector2 moveDirection  = DropBlockedAxis(inputDirection);
-        bool hasInput = inputDirection != Vector2.zero;
         float deltaTime = Time.deltaTime;
-
-        float currentSpeed = speedControl.GetSpeed();
-        speedControl.UpdateHold(hasInput, deltaTime);
-        Vector3 moveDelta = moveDirection * currentSpeed * deltaTime;
-
-        ApplyMove(moveDelta);
+        StepMove(deltaTime);
     }
 
-    // 이동량이 있을 때 위치 반영, 알림
-    private void ApplyMove(Vector3 moveDelta)
+    // 이동 거리 계산, 연타 시간 갱신
+    private void StepMove(float deltaTime)
     {
-        float sqrDistance = moveDelta.sqrMagnitude;
-
-        if (sqrDistance <= 0f)
+        if (deltaTime <= 0f)
         {
             return;
         }
 
-        transform.position += moveDelta;
-        Moved?.Invoke();
+        if (area.CanMove)
+        {
+            float speed = speedControl.GetSpeed();
+            float distance = speed * deltaTime;
+            ApplyMove(distance);
+        }
+
+        speedControl.UpdateHold(deltaTime);
+
+        if (!area.CanMove && !speedControl.IsTapping)
+        {
+            enabled = false;
+        }
     }
 
-    // 벽을 향한 입력 제거
-    // 벽을 따라 이동할 때 속도 유지
-    private Vector2 DropBlockedAxis(Vector2 inputDirection)
+    // 최종 위치 적용, 벽 접촉 갱신
+    private void ApplyMove(float distance)
     {
-        Vector2 freeDirection = inputDirection;
-        bool pushWallX        = inputDirection.x * blockedSide.x > 0f;
-        bool pushWallY        = inputDirection.y * blockedSide.y > 0f;
+        Vector3 current = transform.position;
+        Vector3 next = area.GetPosition(current, distance);
 
-        if (pushWallX)
+        if (!next.Equals(current))
         {
-            freeDirection.x = 0f;
+            transform.position = next;
         }
 
-        if (pushWallY)
-        {
-            freeDirection.y = 0f;
-        }
-
-        float inputLength     = inputDirection.magnitude;
-        Vector2 unitDirection = freeDirection.normalized;
-
-        return unitDirection * inputLength;
+        area.SetContact(next);
     }
 }

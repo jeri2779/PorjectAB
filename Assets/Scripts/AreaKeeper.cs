@@ -1,97 +1,103 @@
 using UnityEngine;
 
-// 기체 이동 범위 제한
-// 기체에 벽 방향 전달
-public class AreaKeeper : MonoBehaviour
+// 기체 이동 범위, 벽 접촉 관리
+public sealed class AreaKeeper
 {
-    // 플레이 영역
-    [SerializeField]
-    private PlayArea playArea;
+    private readonly Vector2 minPosition;
+    private readonly Vector2 maxPosition;
 
-    // 기체 그림
-    [SerializeField]
-    private SpriteRenderer keepTarget;
+    private Vector2 inputAxis;
+    private Vector2 blockedSide;
+    private Vector2 moveAxis;
 
-    // 기체 이동
-    [SerializeField]
-    private PlayerMove targetMover;
+    public bool HasInput => inputAxis != Vector2.zero;
+    public bool CanMove => moveAxis != Vector2.zero;
 
-    // 기체 중심의 이동 범위
-    private Vector2 minPosition;
-    private Vector2 maxPosition;
-    private Transform targetTransform;
-
-    // 기체 크기를 반영해 이동 범위 계산
-    private void Awake()
+    // 기체 외형을 반영한 이동 한계 설정
+    public AreaKeeper(Rect bounds, Vector2 halfSize)
     {
-        Rect areaBounds  = playArea.Bounds;
-        Vector2 halfSize = keepTarget.bounds.extents;
-
-        targetTransform = keepTarget.transform;
-        minPosition = areaBounds.min + halfSize;
-        maxPosition = areaBounds.max - halfSize;
+        minPosition = bounds.min + halfSize;
+        maxPosition = bounds.max - halfSize;
     }
 
-    // 기체 이동 구독, 초기 위치 보정
-    private void OnEnable()
+    // 원래 방향 입력 보관
+    public void SetInput(Vector2 axis)
     {
-        targetMover.Moved += KeepPosition;
-        KeepPosition();
-    }
-
-    // 기체 이동 구독 해제
-    private void OnDisable()
-    {
-        targetMover.Moved -= KeepPosition;
-    }
-
-    // 위치 보정, 벽 방향 전달
-    private void KeepPosition()
-    {
-        Vector3 movedPosition = targetTransform.position;
-        Vector3 keptPosition  = ClampPosition(movedPosition);
-        Vector2 touchSide     = FindTouchSide(keptPosition);
-
-        targetTransform.position = keptPosition;
-        targetMover.SetBlocked(touchSide);
-    }
-
-    // 영역 안으로 위치 제한
-    private Vector3 ClampPosition(Vector3 movedPosition)
-    {
-        Vector3 keptPosition = movedPosition;
-
-        keptPosition.x = Mathf.Clamp(movedPosition.x, minPosition.x, maxPosition.x);
-        keptPosition.y = Mathf.Clamp(movedPosition.y, minPosition.y, maxPosition.y);
-
-        return keptPosition;
-    }
-
-    // 닿은 벽 방향 계산
-    private Vector2 FindTouchSide(Vector3 keptPosition)
-    {
-        Vector2 touchSide = Vector2.zero;
-
-        if (keptPosition.x >= maxPosition.x)
+        if (axis == inputAxis)
         {
-            touchSide += Vector2.right;
+            return;
         }
 
-        if (keptPosition.x <= minPosition.x)
+        inputAxis = axis;
+        UpdateAxis();
+    }
+
+    // 접촉한 벽이 바뀔 때 이동 방향 갱신
+    public void SetContact(Vector2 position)
+    {
+        Vector2 side = Vector2.zero;
+
+        if (position.x >= maxPosition.x)
         {
-            touchSide += Vector2.left;
+            side.x = 1f;
+        }
+        else if (position.x <= minPosition.x)
+        {
+            side.x = -1f;
         }
 
-        if (keptPosition.y >= maxPosition.y)
+        if (position.y >= maxPosition.y)
         {
-            touchSide += Vector2.up;
+            side.y = 1f;
+        }
+        else if (position.y <= minPosition.y)
+        {
+            side.y = -1f;
         }
 
-        if (keptPosition.y <= minPosition.y)
+        if (side == blockedSide)
         {
-            touchSide += Vector2.down;
+            return;
         }
 
-        return touchSide;
+        blockedSide = side;
+        UpdateAxis();
+    }
+
+    // 벽을 향하는 성분만 제거하고 입력 세기 유지
+    private void UpdateAxis()
+    {
+        moveAxis = inputAxis;
+        bool blockX = inputAxis.x * blockedSide.x > 0f;
+        bool blockY = inputAxis.y * blockedSide.y > 0f;
+
+        if (blockX)
+        {
+            moveAxis.x = 0f;
+        }
+
+        if (blockY)
+        {
+            moveAxis.y = 0f;
+        }
+
+        if ((blockX || blockY) && CanMove)
+        {
+            float length = inputAxis.magnitude;
+            Vector2 direction = moveAxis.normalized;
+            moveAxis = direction * length;
+        }
+    }
+
+    // 영역 안으로 제한한 최종 좌표 계산
+    public Vector3 GetPosition(Vector3 current, float distance)
+    {
+        Vector3 offset = moveAxis * distance;
+        Vector3 next = current + offset;
+
+        next.x = Mathf.Clamp(next.x, minPosition.x, maxPosition.x);
+        next.y = Mathf.Clamp(next.y, minPosition.y, maxPosition.y);
+
+        return next;
     }
 }
