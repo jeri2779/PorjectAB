@@ -1,13 +1,13 @@
 using UnityEngine;
 
-// 판정점 표시 담당: 저속 키(왼쪽 Shift)를 누르는 동안만 판정점 그림을 보여 준다
+// 판정점 표시
 public class HitPointView : MonoBehaviour
 {
-    // 저속 키 상태를 읽어 주는 입력 담당
+    // 저속 입력
     [SerializeField]
     private InputReader inputReader;
 
-    // 켜고 끌 판정점 그림
+    // 판정점 그림
     [SerializeField]
     private SpriteRenderer pointRenderer;
 
