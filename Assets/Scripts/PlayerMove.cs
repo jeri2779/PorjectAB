@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 // 기체 이동
 public class PlayerMove : MonoBehaviour
@@ -22,6 +24,10 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float tapTime = 0.05f;
 
+    // Shift 상태 변경 알림 (판정점 표시 연결)
+    [SerializeField]
+    private UnityEvent<bool> focusChanged;
+
     private MoveSpeed speedControl;
     private AreaKeeper area;
 
@@ -38,6 +44,31 @@ public class PlayerMove : MonoBehaviour
     {
         ApplyMove(0f);
         SetMoveEnabled();
+    }
+
+    // Player Input 방향 입력 수신 (누르기 시작 단계 제외)
+    public void OnMove(InputAction.CallbackContext context)
+    {
+        if (context.started)
+        {
+            return;
+        }
+
+        Vector2 axis = context.ReadValue<Vector2>();
+        SetMove(axis);
+    }
+
+    // Player Input Shift 입력 수신 (누르기 시작 단계 제외)
+    public void OnFocus(InputAction.CallbackContext context)
+    {
+        if (context.started)
+        {
+            return;
+        }
+
+        bool pressed = context.performed;
+        SetFocus(pressed);
+        focusChanged.Invoke(pressed);
     }
 
     // 방향 입력에 따른 이동 시작, 정지
