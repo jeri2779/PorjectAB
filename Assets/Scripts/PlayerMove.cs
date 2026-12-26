@@ -16,7 +16,16 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float slowSpeed = 6f;
 
-    private float currentSpeed;
+    // 연타 속도 (유닛/초)
+    [SerializeField]
+    private float tapSpeed = 3.75f;
+
+    // 연타 속도 적용 시간 (초)
+    [SerializeField]
+    private float tapTime = 0.05f;
+
+    private float holdTime;
+    private float holdSpeed;
 
     // 닿은 벽 방향 (위쪽은 0, 1)
     private Vector2 blockedSide;
@@ -45,6 +54,8 @@ public class PlayerMove : MonoBehaviour
     {
         Vector2 inputDirection = inputReader.MoveInput;
         Vector2 moveDirection  = DropBlockedAxis(inputDirection);
+        holdTime               = CountHoldTime(inputDirection);
+        float currentSpeed     = PickMoveSpeed();
         Vector3 moveDelta      = moveDirection * currentSpeed * Time.deltaTime;
 
         transform.position += moveDelta;
@@ -55,11 +66,35 @@ public class PlayerMove : MonoBehaviour
     {
         if (isFocusing)
         {
-            currentSpeed = slowSpeed;
+            holdSpeed = slowSpeed;
             return;
         }
 
-        currentSpeed = moveSpeed;
+        holdSpeed = moveSpeed;
+    }
+
+    // 짧은 입력에 연타 속도 우선 적용
+    private float PickMoveSpeed()
+    {
+        if (holdTime <= tapTime)
+        {
+            return tapSpeed;
+        }
+
+        return holdSpeed;
+    }
+
+    // 방향 입력 유지 시간 계산
+    private float CountHoldTime(Vector2 inputDirection)
+    {
+        bool isMoving = inputDirection != Vector2.zero;
+
+        if (isMoving)
+        {
+            return holdTime + Time.deltaTime;
+        }
+
+        return 0f;
     }
 
     // 벽을 향한 입력 제거
