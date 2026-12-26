@@ -1,56 +1,104 @@
 using UnityEngine;
 
-// 기체 이동 담당: 입력 방향으로 기체를 움직인다
-// 벽 위치는 모르고, 규칙 담당(AreaKeeper)이 알려 준 "막힌 방향"만 안다
+// 기체 이동
+// AreaKeeper에서 전달한 방향으로 이동 제한
 public class PlayerMove : MonoBehaviour
 {
-    // 이동 입력을 읽어 주는 입력 담당
+    // 이동 입력
     [SerializeField]
     private InputReader inputReader;
 
-    // 이동 속도 (초당 유닛)
+    // 일반 속도 (유닛/초)
     [SerializeField]
     private float moveSpeed = 12f;
 
-    // 저속 이동 속도 (초당 유닛, Shift를 누르는 동안)
+    // 저속 (유닛/초)
     [SerializeField]
     private float slowSpeed = 6f;
 
-    // 규칙 담당이 알려 준, 지금 닿아 있는 벽 방향 (예: 위 벽 = (0, 1))
+    // 연타 속도 (유닛/초)
+    [SerializeField]
+    private float tapSpeed = 3.75f;
+
+    // 연타 속도 적용 시간 (초)
+    [SerializeField]
+    private float tapTime = 0.05f;
+
+    private float holdTime;
+    private float holdSpeed;
+
+    // 닿은 벽 방향 (위쪽은 0, 1)
     private Vector2 blockedSide;
 
-    // 규칙 담당이 부른다: 닿아 있는 벽 방향을 보관
+    // 벽 방향 저장
     public void SetBlocked(Vector2 touchSide)
     {
         blockedSide = touchSide;
     }
 
-    // 매 프레임: 입력 방향에서 막힌 축을 뺀 뒤, 속도만큼 이동
+    // 저속 입력 구독, 초기 속도 설정
+    private void OnEnable()
+    {
+        inputReader.FocusChanged += SetMoveSpeed;
+        SetMoveSpeed(inputReader.IsFocusing);
+    }
+
+    // 저속 입력 구독 해제
+    private void OnDisable()
+    {
+        inputReader.FocusChanged -= SetMoveSpeed;
+    }
+
+    // 막힌 축을 제외하고 이동
     private void Update()
     {
         Vector2 inputDirection = inputReader.MoveInput;
         Vector2 moveDirection  = DropBlockedAxis(inputDirection);
+        holdTime               = CountHoldTime(inputDirection);
         float currentSpeed     = PickMoveSpeed();
         Vector3 moveDelta      = moveDirection * currentSpeed * Time.deltaTime;
 
         transform.position += moveDelta;
     }
 
-    // Shift를 누르는 동안은 저속, 아니면 일반 속도를 돌려준다
-    private float PickMoveSpeed()
+    // 저속 입력에 따른 이동 속도 설정
+    private void SetMoveSpeed(bool isFocusing)
     {
-        bool isFocusing = inputReader.IsFocusing;
-
         if (isFocusing)
         {
-            return slowSpeed;
+            holdSpeed = slowSpeed;
+            return;
         }
 
-        return moveSpeed;
+        holdSpeed = moveSpeed;
     }
 
-    // 닿은 벽 쪽으로 미는 축을 뺀 방향을 돌려준다
-    // 뺀 뒤에도 입력 길이는 유지해서, 벽에 붙어 대각선을 눌러도 속도가 줄지 않는다
+    // 짧은 입력에 연타 속도 우선 적용
+    private float PickMoveSpeed()
+    {
+        if (holdTime <= tapTime)
+        {
+            return tapSpeed;
+        }
+
+        return holdSpeed;
+    }
+
+    // 방향 입력 유지 시간 계산
+    private float CountHoldTime(Vector2 inputDirection)
+    {
+        bool isMoving = inputDirection != Vector2.zero;
+
+        if (isMoving)
+        {
+            return holdTime + Time.deltaTime;
+        }
+
+        return 0f;
+    }
+
+    // 벽을 향한 입력 제거
+    // 벽을 따라 이동할 때 속도 유지
     private Vector2 DropBlockedAxis(Vector2 inputDirection)
     {
         Vector2 freeDirection = inputDirection;
