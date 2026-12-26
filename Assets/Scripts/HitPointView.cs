@@ -11,11 +11,22 @@ public class HitPointView : MonoBehaviour
     [SerializeField]
     private SpriteRenderer pointRenderer;
 
-    // 매 프레임: Shift를 누르고 있으면 보이고, 떼면 숨긴다
-    private void Update()
+    // 저속 입력 구독, 초기 표시 설정
+    private void OnEnable()
     {
-        bool isFocusing = inputReader.IsFocusing;
+        inputReader.FocusChanged += SetPointVisible;
+        SetPointVisible(inputReader.IsFocusing);
+    }
 
+    // 저속 입력 구독 해제
+    private void OnDisable()
+    {
+        inputReader.FocusChanged -= SetPointVisible;
+    }
+
+    // 저속 입력에 따른 판정점 표시
+    private void SetPointVisible(bool isFocusing)
+    {
         pointRenderer.enabled = isFocusing;
     }
 }

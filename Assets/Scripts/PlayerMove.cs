@@ -16,6 +16,8 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float slowSpeed = 6f;
 
+    private float currentSpeed;
+
     // 규칙 담당이 알려 준, 지금 닿아 있는 벽 방향 (예: 위 벽 = (0, 1))
     private Vector2 blockedSide;
 
@@ -25,28 +27,39 @@ public class PlayerMove : MonoBehaviour
         blockedSide = touchSide;
     }
 
-    // 매 프레임: 입력 방향에서 막힌 축을 뺀 뒤, 속도만큼 이동
+    // 저속 입력 구독, 초기 속도 설정
+    private void OnEnable()
+    {
+        inputReader.FocusChanged += SetMoveSpeed;
+        SetMoveSpeed(inputReader.IsFocusing);
+    }
+
+    // 저속 입력 구독 해제
+    private void OnDisable()
+    {
+        inputReader.FocusChanged -= SetMoveSpeed;
+    }
+
+    // 막힌 축을 제외하고 이동
     private void Update()
     {
         Vector2 inputDirection = inputReader.MoveInput;
         Vector2 moveDirection  = DropBlockedAxis(inputDirection);
-        float currentSpeed     = PickMoveSpeed();
         Vector3 moveDelta      = moveDirection * currentSpeed * Time.deltaTime;
 
         transform.position += moveDelta;
     }
 
-    // Shift를 누르는 동안은 저속, 아니면 일반 속도를 돌려준다
-    private float PickMoveSpeed()
+    // 저속 입력에 따른 이동 속도 설정
+    private void SetMoveSpeed(bool isFocusing)
     {
-        bool isFocusing = inputReader.IsFocusing;
-
         if (isFocusing)
         {
-            return slowSpeed;
+            currentSpeed = slowSpeed;
+            return;
         }
 
-        return moveSpeed;
+        currentSpeed = moveSpeed;
     }
 
     // 닿은 벽 쪽으로 미는 축을 뺀 방향을 돌려준다

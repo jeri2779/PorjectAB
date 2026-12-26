@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,19 +23,51 @@ public class InputReader : MonoBehaviour
         }
     }
 
-    // 저속 키(왼쪽 Shift)를 누르고 있는지
-    public bool IsFocusing
-    {
-        get
-        {
-            return focusAction.IsPressed();
-        }
-    }
+    // 저속 입력 상태
+    public bool IsFocusing { get; private set; }
 
-    // 시작할 때 한 번: 이동 액션을 찾아 둔다
+    // 저속 입력 변경 알림
+    public event Action<bool> FocusChanged;
+
+    // 이동, 저속 액션 조회
     private void Awake()
     {
         moveAction  = InputSystem.actions.FindAction(MoveActionName);
         focusAction = InputSystem.actions.FindAction(FocusActionName);
+    }
+
+    // 저속 입력 연결, 현재 상태 반영
+    private void OnEnable()
+    {
+        focusAction.performed += OnFocusInput;
+        focusAction.canceled += OnFocusInput;
+
+        bool isPressed = focusAction.IsPressed();
+        SetFocus(isPressed);
+    }
+
+    // 저속 입력 연결 해제
+    private void OnDisable()
+    {
+        focusAction.performed -= OnFocusInput;
+        focusAction.canceled -= OnFocusInput;
+    }
+
+    // 저속 키 누름, 해제 처리
+    private void OnFocusInput(InputAction.CallbackContext context)
+    {
+        SetFocus(context.performed);
+    }
+
+    // 변경된 저속 상태 저장 후 전달
+    private void SetFocus(bool isFocusing)
+    {
+        if (IsFocusing == isFocusing)
+        {
+            return;
+        }
+
+        IsFocusing = isFocusing;
+        FocusChanged?.Invoke(isFocusing);
     }
 }
