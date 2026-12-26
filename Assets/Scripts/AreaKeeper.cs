@@ -19,6 +19,7 @@ public class AreaKeeper : MonoBehaviour
     // 기체 중심의 이동 범위
     private Vector2 minPosition;
     private Vector2 maxPosition;
+    private Transform targetTransform;
 
     // 기체 크기를 반영해 이동 범위 계산
     private void Awake()
@@ -26,17 +27,30 @@ public class AreaKeeper : MonoBehaviour
         Rect areaBounds  = playArea.Bounds;
         Vector2 halfSize = keepTarget.bounds.extents;
 
+        targetTransform = keepTarget.transform;
         minPosition = areaBounds.min + halfSize;
         maxPosition = areaBounds.max - halfSize;
     }
 
-    // 이동 후 위치 보정, 벽 방향 전달
-    private void LateUpdate()
+    // 기체 이동 구독, 초기 위치 보정
+    private void OnEnable()
     {
-        Transform targetTransform = keepTarget.transform;
-        Vector3 movedPosition     = targetTransform.position;
-        Vector3 keptPosition      = ClampPosition(movedPosition);
-        Vector2 touchSide         = FindTouchSide(keptPosition);
+        targetMover.Moved += KeepPosition;
+        KeepPosition();
+    }
+
+    // 기체 이동 구독 해제
+    private void OnDisable()
+    {
+        targetMover.Moved -= KeepPosition;
+    }
+
+    // 위치 보정, 벽 방향 전달
+    private void KeepPosition()
+    {
+        Vector3 movedPosition = targetTransform.position;
+        Vector3 keptPosition  = ClampPosition(movedPosition);
+        Vector2 touchSide     = FindTouchSide(keptPosition);
 
         targetTransform.position = keptPosition;
         targetMover.SetBlocked(touchSide);
