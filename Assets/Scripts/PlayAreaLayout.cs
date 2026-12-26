@@ -5,19 +5,14 @@ public class PlayAreaLayout : MonoBehaviour
     private const float ScreenRatio = 4f / 3f;
 
     [SerializeField]
-    private PlayArea playArea;
-
-    [SerializeField]
     private Camera gameCamera;
 
     [SerializeField]
     private SpriteRenderer skyBackground;
 
     // 플레이 영역 기준 화면 배치
-    private void Awake()
+    public void FitLayout(Rect area)
     {
-        Rect area = playArea.Bounds;
-
         FitCamera(area);
         FitBackground(area);
     }

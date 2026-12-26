@@ -9,6 +9,8 @@ public sealed class MoveSpeed
     private float holdTime;
     private float holdSpeed;
 
+    public bool IsTapping => holdTime < tapTime;
+
     // 이동 속도 설정 보관
     public MoveSpeed(float moveSpeed, float slowSpeed, float tapSpeed, float tapTime)
     {
@@ -31,16 +33,13 @@ public sealed class MoveSpeed
         holdSpeed = moveSpeed;
     }
 
-    // 방향 입력 유지 시간 갱신
-    public void UpdateHold(bool hasInput, float deltaTime)
+    // 연타 기준에 도달할 때까지 시간 누적
+    public void UpdateHold(float deltaTime)
     {
-        if (hasInput)
+        if (IsTapping)
         {
             holdTime += deltaTime;
-            return;
         }
-
-        holdTime = 0f;
     }
 
     // 입력 유지 시간 초기화
@@ -52,7 +51,7 @@ public sealed class MoveSpeed
     // 짧은 입력에 연타 속도 우선 적용
     public float GetSpeed()
     {
-        if (holdTime < tapTime)
+        if (IsTapping)
         {
             return tapSpeed;
         }

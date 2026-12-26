@@ -5,69 +5,56 @@ using UnityEngine.InputSystem;
 // 기체 조작 입력
 public class InputReader : MonoBehaviour
 {
-    // 이동 액션 이름
     private const string MoveActionName = "Player/Move";
-
-    // 저속 액션 이름
     private const string FocusActionName = "Player/Focus";
 
     private InputAction moveAction;
     private InputAction focusAction;
 
-    // 입력 설정에서 대각선 방향 정규화
-    public Vector2 MoveInput
-    {
-        get
-        {
-            return moveAction.ReadValue<Vector2>();
-        }
-    }
-
-    // 저속 입력 상태
-    public bool IsFocusing { get; private set; }
-
-    // 저속 입력 변경 알림
+    public event Action<Vector2> MoveChanged;
     public event Action<bool> FocusChanged;
 
     // 이동, 저속 액션 조회
-    private void Awake()
+    public void Prepare()
     {
-        moveAction  = InputSystem.actions.FindAction(MoveActionName);
+        moveAction = InputSystem.actions.FindAction(MoveActionName);
         focusAction = InputSystem.actions.FindAction(FocusActionName);
     }
 
-    // 저속 입력 연결, 현재 상태 반영
-    private void OnEnable()
+    // 입력 변경 구독, 초기 상태 전달
+    public void StartInput()
     {
+        moveAction.performed += OnMoveInput;
+        moveAction.canceled += OnMoveInput;
         focusAction.performed += OnFocusInput;
         focusAction.canceled += OnFocusInput;
 
-        bool isPressed = focusAction.IsPressed();
-        SetFocus(isPressed);
+        bool pressed = focusAction.IsPressed();
+        Vector2 axis = moveAction.ReadValue<Vector2>();
+
+        FocusChanged?.Invoke(pressed);
+        MoveChanged?.Invoke(axis);
     }
 
-    // 저속 입력 연결 해제
-    private void OnDisable()
+    // 입력 변경 구독 해제
+    public void StopInput()
     {
+        moveAction.performed -= OnMoveInput;
+        moveAction.canceled -= OnMoveInput;
         focusAction.performed -= OnFocusInput;
         focusAction.canceled -= OnFocusInput;
     }
 
-    // 저속 키 누름, 해제 처리
-    private void OnFocusInput(InputAction.CallbackContext context)
+    // 방향 입력 전달
+    private void OnMoveInput(InputAction.CallbackContext context)
     {
-        SetFocus(context.performed);
+        Vector2 axis = context.ReadValue<Vector2>();
+        MoveChanged?.Invoke(axis);
     }
 
-    // 변경된 저속 상태 저장 후 전달
-    private void SetFocus(bool isFocusing)
+    // Shift 누름, 해제 전달
+    private void OnFocusInput(InputAction.CallbackContext context)
     {
-        if (IsFocusing == isFocusing)
-        {
-            return;
-        }
-
-        IsFocusing = isFocusing;
-        FocusChanged?.Invoke(isFocusing);
+        FocusChanged?.Invoke(context.performed);
     }
 }
