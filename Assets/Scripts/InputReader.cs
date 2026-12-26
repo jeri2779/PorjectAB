@@ -2,19 +2,19 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// 입력 담당: 프로젝트 입력 설정(InputSystem_Actions)의 액션 값을 읽어 다른 스크립트에 넘긴다
+// 기체 조작 입력
 public class InputReader : MonoBehaviour
 {
-    // 입력 설정에서 찾을 이동 액션 이름 ("액션맵/액션")
+    // 이동 액션 이름
     private const string MoveActionName = "Player/Move";
 
-    // 입력 설정에서 찾을 저속 액션 이름 ("액션맵/액션")
+    // 저속 액션 이름
     private const string FocusActionName = "Player/Focus";
 
     private InputAction moveAction;
     private InputAction focusAction;
 
-    // 이동 방향 (키보드 대각선은 입력 설정이 길이 1로 맞춰 준다)
+    // 입력 설정에서 대각선 방향 정규화
     public Vector2 MoveInput
     {
         get

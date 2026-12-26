@@ -10,6 +10,7 @@ public class PlayArea : MonoBehaviour
     private Rect cachedBounds;
     private bool hasBounds;
 
+    // 플레이 영역 경계 조회
     public Rect Bounds
     {
         get
@@ -23,6 +24,7 @@ public class PlayArea : MonoBehaviour
         }
     }
 
+    // 높이를 기준으로 계산한 경계 저장
     private void CacheBounds()
     {
         float areaWidth = areaHeight * AspectRatio;
@@ -35,6 +37,7 @@ public class PlayArea : MonoBehaviour
         hasBounds = true;
     }
 
+    // 영역 내 상대 위치를 월드 좌표로 변환
     public Vector2 GetPosition(Vector2 ratio)
     {
         Rect area = Bounds;
@@ -42,6 +45,7 @@ public class PlayArea : MonoBehaviour
         return Rect.NormalizedToPoint(area, ratio);
     }
 
+    // 경계 캐시 무효화
     private void OnValidate()
     {
         if (cachedBounds.height == areaHeight)
@@ -52,6 +56,7 @@ public class PlayArea : MonoBehaviour
         hasBounds = false;
     }
 
+    // 씬 뷰에 플레이 영역 경계 표시
     private void OnDrawGizmos()
     {
         Rect area = Bounds;
