@@ -24,8 +24,7 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float tapTime = 0.05f;
 
-    private float holdTime;
-    private float holdSpeed;
+    private MoveSpeed speedControl;
 
     // 닿은 벽 방향 (위쪽은 0, 1)
     private Vector2 blockedSide;
@@ -36,17 +35,24 @@ public class PlayerMove : MonoBehaviour
         blockedSide = touchSide;
     }
 
+    // 이동 속도 설정 전달
+    private void Awake()
+    {
+        speedControl = new MoveSpeed(moveSpeed, slowSpeed, tapSpeed, tapTime);
+    }
+
     // 저속 입력 구독, 초기 속도 설정
     private void OnEnable()
     {
-        inputReader.FocusChanged += SetMoveSpeed;
-        SetMoveSpeed(inputReader.IsFocusing);
+        inputReader.FocusChanged += speedControl.SetFocus;
+        speedControl.SetFocus(inputReader.IsFocusing);
     }
 
-    // 저속 입력 구독 해제
+    // 저속 입력 구독 해제, 입력 유지 시간 초기화
     private void OnDisable()
     {
-        inputReader.FocusChanged -= SetMoveSpeed;
+        inputReader.FocusChanged -= speedControl.SetFocus;
+        speedControl.ResetHold();
     }
 
     // 막힌 축을 제외하고 이동
@@ -54,47 +60,14 @@ public class PlayerMove : MonoBehaviour
     {
         Vector2 inputDirection = inputReader.MoveInput;
         Vector2 moveDirection  = DropBlockedAxis(inputDirection);
-        holdTime               = CountHoldTime(inputDirection);
-        float currentSpeed     = PickMoveSpeed();
-        Vector3 moveDelta      = moveDirection * currentSpeed * Time.deltaTime;
+        bool hasInput = inputDirection != Vector2.zero;
+        float deltaTime = Time.deltaTime;
+
+        float currentSpeed = speedControl.GetSpeed();
+        speedControl.UpdateHold(hasInput, deltaTime);
+        Vector3 moveDelta = moveDirection * currentSpeed * deltaTime;
 
         transform.position += moveDelta;
-    }
-
-    // 저속 입력에 따른 이동 속도 설정
-    private void SetMoveSpeed(bool isFocusing)
-    {
-        if (isFocusing)
-        {
-            holdSpeed = slowSpeed;
-            return;
-        }
-
-        holdSpeed = moveSpeed;
-    }
-
-    // 짧은 입력에 연타 속도 우선 적용
-    private float PickMoveSpeed()
-    {
-        if (holdTime <= tapTime)
-        {
-            return tapSpeed;
-        }
-
-        return holdSpeed;
-    }
-
-    // 방향 입력 유지 시간 계산
-    private float CountHoldTime(Vector2 inputDirection)
-    {
-        bool isMoving = inputDirection != Vector2.zero;
-
-        if (isMoving)
-        {
-            return holdTime + Time.deltaTime;
-        }
-
-        return 0f;
     }
 
     // 벽을 향한 입력 제거
