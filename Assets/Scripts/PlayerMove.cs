@@ -16,13 +16,17 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float slowSpeed = 6f;
 
-    // 연타 속도 (유닛/초)
+    // 한 번 누를 때 이동 거리 (유닛, 0.0625 = 1픽셀)
     [SerializeField]
-    private float tapSpeed = 3.75f;
+    private float tapDistance = 0.0625f;
 
-    // 연타 속도 적용 시간 (초)
+    // 첫 이동 후 정지 시간 (초)
     [SerializeField]
-    private float tapTime = 0.05f;
+    private float tapTime = 0.1f;
+
+    // 정지 후 최고 속도까지 가속 시간 (초)
+    [SerializeField]
+    private float rampTime = 0.1f;
 
     // Shift 상태 변경 알림 (판정점 표시 연결)
     [SerializeField]
@@ -35,7 +39,7 @@ public class PlayerMove : MonoBehaviour
     public void Prepare(Rect bounds)
     {
         Vector2 halfSize = bodyRenderer.bounds.extents;
-        speedControl = new MoveSpeed(moveSpeed, slowSpeed, tapSpeed, tapTime);
+        speedControl = new MoveSpeed(moveSpeed, slowSpeed, tapTime, rampTime);
         area = new AreaKeeper(bounds, halfSize);
     }
 
@@ -80,7 +84,15 @@ public class PlayerMove : MonoBehaviour
             return;
         }
 
+        bool isNewInput = !area.HasInput;
         area.SetInput(axis);
+
+        // 누른 순간 한 번만 이동
+        if (isNewInput)
+        {
+            ApplyMove(tapDistance);
+        }
+
         SetMoveEnabled();
     }
 
@@ -113,8 +125,8 @@ public class PlayerMove : MonoBehaviour
             return;
         }
 
-        // 벽에 막혀도 연타 구간까지 시간 누적
-        enabled = speedControl.IsTapping;
+        // 벽에 막혀도 가속이 끝날 때까지 시간 누적
+        enabled = speedControl.IsStarting;
     }
 
     // 이동 시간 전달
@@ -141,7 +153,7 @@ public class PlayerMove : MonoBehaviour
 
         speedControl.UpdateHold(deltaTime);
 
-        if (!area.CanMove && !speedControl.IsTapping)
+        if (!area.CanMove && !speedControl.IsStarting)
         {
             enabled = false;
         }

@@ -1,23 +1,25 @@
+using UnityEngine;
+
 // 기체 이동 속도 결정
 public sealed class MoveSpeed
 {
     private readonly float moveSpeed;
     private readonly float slowSpeed;
-    private readonly float tapSpeed;
     private readonly float tapTime;
+    private readonly float fullTime;
 
     private float holdTime;
     private float holdSpeed;
 
-    public bool IsTapping => holdTime < tapTime;
+    public bool IsStarting => holdTime < fullTime;
 
     // 이동 속도 설정 보관
-    public MoveSpeed(float moveSpeed, float slowSpeed, float tapSpeed, float tapTime)
+    public MoveSpeed(float moveSpeed, float slowSpeed, float tapTime, float rampTime)
     {
         this.moveSpeed = moveSpeed;
         this.slowSpeed = slowSpeed;
-        this.tapSpeed = tapSpeed;
         this.tapTime = tapTime;
+        fullTime = tapTime + rampTime;
         holdSpeed = moveSpeed;
     }
 
@@ -33,10 +35,10 @@ public sealed class MoveSpeed
         holdSpeed = moveSpeed;
     }
 
-    // 연타 기준에 도달할 때까지 시간 누적
+    // 최고 속도에 도달할 때까지 시간 누적
     public void UpdateHold(float deltaTime)
     {
-        if (IsTapping)
+        if (IsStarting)
         {
             holdTime += deltaTime;
         }
@@ -48,14 +50,15 @@ public sealed class MoveSpeed
         holdTime = 0f;
     }
 
-    // 짧은 입력에 연타 속도 우선 적용
+    // 연타 구간에는 정지, 이후에는 유지 속도까지 가속
     public float GetSpeed()
     {
-        if (IsTapping)
+        if (!IsStarting)
         {
-            return tapSpeed;
+            return holdSpeed;
         }
 
-        return holdSpeed;
+        float ratio = Mathf.InverseLerp(tapTime, fullTime, holdTime);
+        return holdSpeed * ratio;
     }
 }
