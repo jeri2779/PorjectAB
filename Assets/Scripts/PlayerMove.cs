@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 기체 이동
@@ -28,6 +29,9 @@ public class PlayerMove : MonoBehaviour
 
     // 닿은 벽 방향 (위쪽은 0, 1)
     private Vector2 blockedSide;
+
+    // 실제 이동 알림
+    public event Action Moved;
 
     // 벽 방향 저장
     public void SetBlocked(Vector2 touchSide)
@@ -67,7 +71,21 @@ public class PlayerMove : MonoBehaviour
         speedControl.UpdateHold(hasInput, deltaTime);
         Vector3 moveDelta = moveDirection * currentSpeed * deltaTime;
 
+        ApplyMove(moveDelta);
+    }
+
+    // 이동량이 있을 때 위치 반영, 알림
+    private void ApplyMove(Vector3 moveDelta)
+    {
+        float sqrDistance = moveDelta.sqrMagnitude;
+
+        if (sqrDistance <= 0f)
+        {
+            return;
+        }
+
         transform.position += moveDelta;
+        Moved?.Invoke();
     }
 
     // 벽을 향한 입력 제거
