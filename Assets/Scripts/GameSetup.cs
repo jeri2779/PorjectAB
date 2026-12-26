@@ -49,6 +49,17 @@ public class GameSetup : MonoBehaviour
         inputReader.FocusChanged -= playerMove.SetFocus;
         inputReader.FocusChanged -= pointView.SetVisible;
 
+        ResetPlayer();
+    }
+
+    // 기체 조작 초기화 (씬 종료로 기체가 먼저 지워졌으면 생략)
+    private void ResetPlayer()
+    {
+        if (playerMove == null)
+        {
+            return;
+        }
+
         playerMove.StopMove();
         pointView.SetVisible(false);
     }
