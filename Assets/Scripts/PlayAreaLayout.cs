@@ -13,6 +13,7 @@ public class PlayAreaLayout : MonoBehaviour
     [SerializeField]
     private SpriteRenderer skyBackground;
 
+    // 플레이 영역 기준 화면 배치
     private void Awake()
     {
         Rect area = playArea.Bounds;
@@ -21,6 +22,7 @@ public class PlayAreaLayout : MonoBehaviour
         FitBackground(area);
     }
 
+    // 플레이 영역이 화면 왼쪽에 오도록 카메라 조정
     private void FitCamera(Rect area)
     {
         float halfHeight = area.height / 2f;
@@ -34,6 +36,7 @@ public class PlayAreaLayout : MonoBehaviour
         gameCamera.transform.position = position;
     }
 
+    // 플레이 영역에 맞춰 배경 위치, 크기 조정
     private void FitBackground(Rect area)
     {
         Vector2 spriteSize = skyBackground.sprite.bounds.size;
