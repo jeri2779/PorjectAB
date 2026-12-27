@@ -5,6 +5,9 @@ using UnityEngine.InputSystem;
 // 기체 이동
 public class PlayerMove : MonoBehaviour
 {
+    // 가속 시간 하한 (초, 0이면 기체가 움직이지 않음)
+    private const float MinRampTime = 0.01f;
+
     [SerializeField]
     private SpriteRenderer bodyRenderer;
 
@@ -16,16 +19,9 @@ public class PlayerMove : MonoBehaviour
     [SerializeField]
     private float slowSpeed = 6f;
 
-    // 한 번 누를 때 이동 거리 (유닛, 0.0625 = 1픽셀)
+    // 누른 순간부터 최고 속도까지 가속 시간 (초)
     [SerializeField]
-    private float tapDistance = 0.0625f;
-
-    // 첫 이동 후 정지 시간 (초)
-    [SerializeField]
-    private float tapTime = 0.1f;
-
-    // 정지 후 최고 속도까지 가속 시간 (초)
-    [SerializeField]
+    [Min(MinRampTime)]
     private float rampTime = 0.1f;
 
     // Shift 상태 변경 알림 (판정점 표시 연결)
@@ -39,7 +35,7 @@ public class PlayerMove : MonoBehaviour
     public void Prepare(Rect bounds)
     {
         Vector2 halfSize = bodyRenderer.bounds.extents;
-        speedControl = new MoveSpeed(moveSpeed, slowSpeed, tapTime, rampTime);
+        speedControl = new MoveSpeed(moveSpeed, slowSpeed, rampTime);
         area = new AreaKeeper(bounds, halfSize);
     }
 
@@ -84,25 +80,17 @@ public class PlayerMove : MonoBehaviour
             return;
         }
 
-        bool isNewInput = !area.HasInput;
         area.SetInput(axis);
-
-        // 누른 순간 한 번만 이동
-        if (isNewInput)
-        {
-            ApplyMove(tapDistance);
-        }
-
         SetMoveEnabled();
     }
 
-    // 연타 구간 이후 저속 적용 여부 설정
+    // 저속 적용 여부 설정
     public void SetFocus(bool pressed)
     {
         speedControl.SetFocus(pressed);
     }
 
-    // 입력 해제 시 연타 시간 초기화
+    // 입력 해제 시 입력 유지 시간 초기화
     public void StopMove()
     {
         area.SetInput(Vector2.zero);
@@ -110,23 +98,10 @@ public class PlayerMove : MonoBehaviour
         enabled = false;
     }
 
-    // 이동 반복 활성화 여부 설정
+    // 방향 입력이 있는 동안 이동 반복 실행
     private void SetMoveEnabled()
     {
-        if (area.CanMove)
-        {
-            enabled = true;
-            return;
-        }
-
-        if (!area.HasInput)
-        {
-            enabled = false;
-            return;
-        }
-
-        // 벽에 막혀도 가속이 끝날 때까지 시간 누적
-        enabled = speedControl.IsStarting;
+        enabled = area.HasInput;
     }
 
     // 이동 시간 전달
@@ -136,7 +111,7 @@ public class PlayerMove : MonoBehaviour
         StepMove(deltaTime);
     }
 
-    // 이동 거리 계산, 연타 시간 갱신
+    // 입력 유지 시간 갱신, 이동 거리 계산
     private void StepMove(float deltaTime)
     {
         if (deltaTime <= 0f)
@@ -144,18 +119,13 @@ public class PlayerMove : MonoBehaviour
             return;
         }
 
+        speedControl.UpdateHold(deltaTime);
+
         if (area.CanMove)
         {
             float speed = speedControl.GetSpeed();
             float distance = speed * deltaTime;
             ApplyMove(distance);
-        }
-
-        speedControl.UpdateHold(deltaTime);
-
-        if (!area.CanMove && !speedControl.IsStarting)
-        {
-            enabled = false;
         }
     }
 
