@@ -38,27 +38,17 @@ public class PlayerMove : MonoBehaviour
         speedControl = new MoveSpeed(moveSpeed, slowSpeed, rampTime);
     }
 
-    // Player Input 방향 입력 수신 (누르기 시작 단계 제외)
+    // Player Input 방향 입력 수신
     public void OnMove(InputAction.CallbackContext context)
     {
-        if (context.started)
-        {
-            return;
-        }
-
         Vector2 axis = context.ReadValue<Vector2>();
         SetMove(axis);
     }
 
-    // Player Input Shift 입력 수신 (누르기 시작 단계 제외)
+    // Player Input Shift 입력 수신
     public void OnFocus(InputAction.CallbackContext context)
     {
-        if (context.started)
-        {
-            return;
-        }
-
-        bool pressed = context.performed;
+        bool pressed = context.ReadValueAsButton();
         SetFocus(pressed);
         focusChanged.Invoke(pressed);
     }
