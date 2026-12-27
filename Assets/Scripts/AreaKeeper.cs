@@ -19,6 +19,12 @@ public class AreaKeeper : MonoBehaviour
         lastPosition = transform.position;
     }
 
+    // 기체가 움직이는 동안만 보정 실행
+    public void SetRunning(bool isMoving)
+    {
+        enabled = isMoving;
+    }
+
     // 다시 켜질 때 지난 위치를 지금 위치로 맞춤
     private void OnEnable()
     {

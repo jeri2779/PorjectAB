@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -24,6 +25,9 @@ public class PlayerMove : MonoBehaviour
     // Shift 상태 변경 알림 (판정점 표시 연결)
     [SerializeField]
     private UnityEvent<bool> focusChanged;
+
+    // 이동 시작, 정지 알림 (경계 규칙 연결, 구독 해제 뒤에도 호출되므로 빈 처리로 시작)
+    public event Action<bool> MoveChanged = delegate { };
 
     private MoveSpeed speedControl;
     private Vector2 moveAxis;
@@ -70,6 +74,7 @@ public class PlayerMove : MonoBehaviour
 
         moveAxis = axis;
         enabled = true;
+        MoveChanged(true);
     }
 
     // 저속 적용 여부 설정
@@ -83,6 +88,7 @@ public class PlayerMove : MonoBehaviour
     {
         speedControl.ResetHold();
         enabled = false;
+        MoveChanged(false);
     }
 
     // 이동 시간 전달

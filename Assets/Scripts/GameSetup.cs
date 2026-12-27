@@ -18,18 +18,20 @@ public class GameSetup : MonoBehaviour
     [SerializeField]
     private HitPointView pointView;
 
-    // 화면 배치, 이동 범위 준비
+    // 화면 배치, 이동 범위 준비, 이동 알림 연결
     private void Awake()
     {
         Rect bounds = playArea.Bounds;
 
         areaLayout.FitLayout(bounds);
         areaKeeper.Prepare(bounds);
+        playerMove.MoveChanged += areaKeeper.SetRunning;
     }
 
-    // 기체 조작 초기화
+    // 이동 알림 해제 뒤 기체 조작 초기화
     private void OnDisable()
     {
+        playerMove.MoveChanged -= areaKeeper.SetRunning;
         ResetPlayer();
     }
 
