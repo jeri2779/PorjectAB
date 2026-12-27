@@ -8,9 +8,6 @@ public class PlayerMove : MonoBehaviour
     // 가속 시간 하한 (초, 0이면 기체가 움직이지 않음)
     private const float MinRampTime = 0.01f;
 
-    [SerializeField]
-    private SpriteRenderer bodyRenderer;
-
     // 일반 속도 (유닛/초)
     [SerializeField]
     private float moveSpeed = 12f;
@@ -29,21 +26,12 @@ public class PlayerMove : MonoBehaviour
     private UnityEvent<bool> focusChanged;
 
     private MoveSpeed speedControl;
-    private AreaKeeper area;
+    private Vector2 moveAxis;
 
-    // 이동 속도, 기체 이동 범위 준비
-    public void Prepare(Rect bounds)
+    // 이동 속도 준비
+    private void Awake()
     {
-        Vector2 halfSize = bodyRenderer.bounds.extents;
         speedControl = new MoveSpeed(moveSpeed, slowSpeed, rampTime);
-        area = new AreaKeeper(bounds, halfSize);
-    }
-
-    // 초기 배치 또는 위치 재설정 후 벽 접촉 복원
-    public void SyncContact()
-    {
-        ApplyMove(0f);
-        SetMoveEnabled();
     }
 
     // Player Input 방향 입력 수신 (누르기 시작 단계 제외)
@@ -80,8 +68,8 @@ public class PlayerMove : MonoBehaviour
             return;
         }
 
-        area.SetInput(axis);
-        SetMoveEnabled();
+        moveAxis = axis;
+        enabled = true;
     }
 
     // 저속 적용 여부 설정
@@ -93,15 +81,8 @@ public class PlayerMove : MonoBehaviour
     // 입력 해제 시 입력 유지 시간 초기화
     public void StopMove()
     {
-        area.SetInput(Vector2.zero);
         speedControl.ResetHold();
         enabled = false;
-    }
-
-    // 방향 입력이 있는 동안 이동 반복 실행
-    private void SetMoveEnabled()
-    {
-        enabled = area.HasInput;
     }
 
     // 이동 시간 전달
@@ -111,35 +92,15 @@ public class PlayerMove : MonoBehaviour
         StepMove(deltaTime);
     }
 
-    // 입력 유지 시간 갱신, 이동 거리 계산
+    // 입력 유지 시간 갱신, 입력 방향으로 이동
     private void StepMove(float deltaTime)
     {
-        if (deltaTime <= 0f)
-        {
-            return;
-        }
-
         speedControl.UpdateHold(deltaTime);
-
-        if (area.CanMove)
-        {
-            float speed = speedControl.GetSpeed();
-            float distance = speed * deltaTime;
-            ApplyMove(distance);
-        }
-    }
-
-    // 최종 위치 적용, 벽 접촉 갱신
-    private void ApplyMove(float distance)
-    {
+        float speed = speedControl.GetSpeed();
+        float distance = speed * deltaTime;
+        Vector3 offset = moveAxis * distance;
         Vector3 current = transform.position;
-        Vector3 next = area.GetPosition(current, distance);
-
-        if (!next.Equals(current))
-        {
-            transform.position = next;
-        }
-
-        area.SetContact(next);
+        Vector3 next = current + offset;
+        transform.position = next;
     }
 }

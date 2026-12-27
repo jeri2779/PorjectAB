@@ -1,103 +1,57 @@
 using UnityEngine;
 
-// 기체 이동 범위, 벽 접촉 관리
-public sealed class AreaKeeper
+// 이동이 끝난 기체를 플레이 영역 안으로 보정
+public class AreaKeeper : MonoBehaviour
 {
-    private readonly Vector2 minPosition;
-    private readonly Vector2 maxPosition;
+    [SerializeField]
+    private SpriteRenderer bodyRenderer;
 
-    private Vector2 inputAxis;
-    private Vector2 blockedSide;
-    private Vector2 moveAxis;
-
-    public bool HasInput => inputAxis != Vector2.zero;
-    public bool CanMove => moveAxis != Vector2.zero;
+    private Vector2 minPosition;
+    private Vector2 maxPosition;
+    private Vector3 lastPosition;
 
     // 기체 외형을 반영한 이동 한계 설정
-    public AreaKeeper(Rect bounds, Vector2 halfSize)
+    public void Prepare(Rect bounds)
     {
+        Vector2 halfSize = bodyRenderer.bounds.extents;
         minPosition = bounds.min + halfSize;
         maxPosition = bounds.max - halfSize;
+        lastPosition = transform.position;
     }
 
-    // 원래 방향 입력 보관
-    public void SetInput(Vector2 axis)
+    // 다시 켜질 때 지난 위치를 지금 위치로 맞춤
+    private void OnEnable()
     {
-        if (axis == inputAxis)
-        {
-            return;
-        }
-
-        inputAxis = axis;
-        UpdateAxis();
+        lastPosition = transform.position;
     }
 
-    // 접촉한 벽이 바뀔 때 이동 방향 갱신
-    public void SetContact(Vector2 position)
+    // 모든 이동이 끝난 뒤 벽을 따라 이동 거리를 유지한 채 보정
+    private void LateUpdate()
     {
-        Vector2 side = Vector2.zero;
-
-        if (position.x >= maxPosition.x)
-        {
-            side.x = 1f;
-        }
-        else if (position.x <= minPosition.x)
-        {
-            side.x = -1f;
-        }
-
-        if (position.y >= maxPosition.y)
-        {
-            side.y = 1f;
-        }
-        else if (position.y <= minPosition.y)
-        {
-            side.y = -1f;
-        }
-
-        if (side == blockedSide)
-        {
-            return;
-        }
-
-        blockedSide = side;
-        UpdateAxis();
+        Vector3 current = transform.position;
+        Vector3 moved = current - lastPosition;
+        float distance = moved.magnitude;
+        Vector3 clamped = ClampInside(current);
+        Vector3 slid = KeepDistance(lastPosition, clamped, distance);
+        Vector3 corrected = ClampInside(slid);
+        transform.position = corrected;
+        lastPosition = corrected;
     }
 
-    // 벽을 향하는 성분만 제거하고 입력 세기 유지
-    private void UpdateAxis()
+    // 영역 안으로 제한한 좌표 계산
+    private Vector3 ClampInside(Vector3 position)
     {
-        moveAxis = inputAxis;
-        bool blockX = inputAxis.x * blockedSide.x > 0f;
-        bool blockY = inputAxis.y * blockedSide.y > 0f;
-
-        if (blockX)
-        {
-            moveAxis.x = 0f;
-        }
-
-        if (blockY)
-        {
-            moveAxis.y = 0f;
-        }
-
-        if ((blockX || blockY) && CanMove)
-        {
-            float length = inputAxis.magnitude;
-            Vector2 direction = moveAxis.normalized;
-            moveAxis = direction * length;
-        }
+        position.x = Mathf.Clamp(position.x, minPosition.x, maxPosition.x);
+        position.y = Mathf.Clamp(position.y, minPosition.y, maxPosition.y);
+        return position;
     }
 
-    // 영역 안으로 제한한 최종 좌표 계산
-    public Vector3 GetPosition(Vector3 current, float distance)
+    // 벽에 막혀 줄어든 이동을 방향은 그대로 두고 원래 거리로 늘림
+    private Vector3 KeepDistance(Vector3 start, Vector3 clamped, float distance)
     {
-        Vector3 offset = moveAxis * distance;
-        Vector3 next = current + offset;
-
-        next.x = Mathf.Clamp(next.x, minPosition.x, maxPosition.x);
-        next.y = Mathf.Clamp(next.y, minPosition.y, maxPosition.y);
-
-        return next;
+        Vector3 remain = clamped - start;
+        Vector3 direction = remain.normalized;
+        Vector3 offset = direction * distance;
+        return start + offset;
     }
 }

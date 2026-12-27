@@ -10,6 +10,9 @@ public class GameSetup : MonoBehaviour
     private PlayAreaLayout areaLayout;
 
     [SerializeField]
+    private AreaKeeper areaKeeper;
+
+    [SerializeField]
     private PlayerMove playerMove;
 
     [SerializeField]
@@ -21,13 +24,7 @@ public class GameSetup : MonoBehaviour
         Rect bounds = playArea.Bounds;
 
         areaLayout.FitLayout(bounds);
-        playerMove.Prepare(bounds);
-    }
-
-    // 벽 접촉 복원
-    private void OnEnable()
-    {
-        playerMove.SyncContact();
+        areaKeeper.Prepare(bounds);
     }
 
     // 기체 조작 초기화
