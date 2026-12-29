@@ -10,11 +10,26 @@ public class PlayAreaLayout : MonoBehaviour
     [SerializeField]
     private SpriteRenderer skyBackground;
 
+    [SerializeField]
+    private SpriteMask shotMask;
+
     // 플레이 영역 기준 화면 배치
     public void FitLayout(Rect area)
     {
         FitCamera(area);
         FitBackground(area);
+        FitMask(area);
+    }
+
+    // 배경에서 독립된 탄 표시 영역
+    private void FitMask(Rect area)
+    {
+        Vector2 spriteSize = shotMask.sprite.bounds.size;
+        float scaleX = area.width / spriteSize.x;
+        float scaleY = area.height / spriteSize.y;
+
+        shotMask.transform.position = area.center;
+        shotMask.transform.localScale = new Vector3(scaleX, scaleY, 1f);
     }
 
     // 플레이 영역이 화면 왼쪽에 오도록 카메라 조정

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b2f6fe14ea4fa74b93040abd521ed08, type: 3}
+  m_Name: MainFocused
+  m_EditorClassIdentifier: Assembly-CSharp::ShotData
+  interval: 0.1
+  speed: 36
+  angles:
+  - 0
+  image: {fileID: 21300000, guid: e65429d7df181ea4786ef1655d15a317, type: 3}
+  capacity: 64
