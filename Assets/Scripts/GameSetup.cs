@@ -29,6 +29,7 @@ public class GameSetup : MonoBehaviour
         areaLayout.FitLayout(bounds);
         areaKeeper.Prepare(bounds);
         playerMove.MoveChanged += areaKeeper.SetRunning;
+        playerMove.MoveChanged += shotLoop.SetMoving;
         shotLoop.PrepareShots(bounds);
     }
 
@@ -36,6 +37,7 @@ public class GameSetup : MonoBehaviour
     private void OnDisable()
     {
         playerMove.MoveChanged -= areaKeeper.SetRunning;
+        playerMove.MoveChanged -= shotLoop.SetMoving;
         ResetPlayer();
     }
 
