@@ -18,6 +18,9 @@ public class GameSetup : MonoBehaviour
     [SerializeField]
     private HitPointView pointView;
 
+    [SerializeField]
+    private ShotLoop shotLoop;
+
     // 화면 배치, 이동 범위 준비, 이동 알림 연결
     private void Awake()
     {
@@ -26,6 +29,7 @@ public class GameSetup : MonoBehaviour
         areaLayout.FitLayout(bounds);
         areaKeeper.Prepare(bounds);
         playerMove.MoveChanged += areaKeeper.SetRunning;
+        shotLoop.PrepareShots(bounds);
     }
 
     // 이동 알림 해제 뒤 기체 조작 초기화
