@@ -77,11 +77,11 @@ public class ShotPool
     }
 
     // 한 묶음 전체가 들어갈 자리를 확인한 뒤 호출
-    public void AddVolley(Vector2 origin, Vector2[] volley, Sprite image, Rect limits)
+    public void AddVolley(Vector2[] origins, Vector2[] volley, Sprite image, Rect limits)
     {
         for (int index = 0; index < volley.Length; index++)
         {
-            shotPositions[activeCount] = origin;
+            shotPositions[activeCount] = origins[index];
             shotVelocities[activeCount] = volley[index];
             exitBounds[activeCount] = limits;
             shotImages[activeCount] = image;

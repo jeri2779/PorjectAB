@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-// 기체의 벽 보정이 끝난 뒤 발사
+// 기체의 벽 보정이 끝난 뒤 메인샷, 서브샷 발사
 [DefaultExecutionOrder(1)]
 public partial class ShotLoop : MonoBehaviour
 {
@@ -10,7 +10,14 @@ public partial class ShotLoop : MonoBehaviour
     private ShotData mainShot;
 
     [SerializeField]
+    private SubShotData subShot;
+
+    [SerializeField]
     private Transform muzzle;
+
+    // 옵션 위치의 기준점 (기체 중심)
+    [SerializeField]
+    private Transform optionCenter;
 
     [SerializeField]
     private UnityEvent<int> viewReady;
@@ -18,62 +25,79 @@ public partial class ShotLoop : MonoBehaviour
     [SerializeField]
     private UnityEvent<Vector2[], Sprite[], int> frameReady;
 
+    [SerializeField]
+    private UnityEvent<int> optionReady;
+
+    [SerializeField]
+    private UnityEvent<Vector2[], Sprite[], int> optionMoved;
+
     private readonly ShotGate shotGate = new ShotGate();
     private readonly ShotPool shotPool = new ShotPool();
-    private Vector2[] shotVolley;
+    private readonly ShotSlot<ShotData> mainSlot = new ShotSlot<ShotData>();
+    private readonly ShotSlot<SubShotData> subSlot = new ShotSlot<SubShotData>();
 
     private Rect playBounds;
-    private Rect shotLimits;
+    private Rect optionBounds;
+    private Sprite[] optionImages;
+    private bool isFocused;
+    private bool isMoving;
 
-    partial void ReserveSlots(ref int capacity);
+    partial void ReserveSlots(ref int mainCapacity, ref int subCapacity, ref int optionCount);
 
-    // 다음 발사에 사용할 무기 설정
-    private void EquipWeapon(ShotData weapon)
-    {
-        mainShot = weapon;
-        shotVolley = BuildVolley(weapon);
-        Sprite image = weapon.Image;
-        shotLimits = GetLimits(playBounds, image);
-    }
-
-    // 무기 데이터로 탄 이동, 표시 준비
+    // 무기 데이터로 탄 이동, 탄 표시, 옵션 표시 준비
     public void PrepareShots(Rect area)
     {
         playBounds = area;
-        EquipWeapon(mainShot);
-        int capacity = mainShot.Capacity;
-        ReserveSlots(ref capacity);
+        int mainCapacity = mainShot.Capacity;
+        int subCapacity = subShot.Capacity;
+        int optionCount = subShot.LaneCount;
+        ReserveSlots(ref mainCapacity, ref subCapacity, ref optionCount);
+
+        int capacity = mainCapacity + subCapacity;
         shotPool.PreparePool(capacity);
+        optionImages = new Sprite[optionCount];
         viewReady.Invoke(capacity);
+        optionReady.Invoke(optionCount);
+        EquipWeapon(mainShot);
+        EquipSub(subShot);
 
         int count = shotPool.Count;
         SyncLoop(count);
     }
 
-    // 한 번에 나갈 탄의 속도를 미리 계산
-    private Vector2[] BuildVolley(ShotData data)
+    // 다음 발사에 사용할 메인샷 설정
+    private void EquipWeapon(ShotData weapon)
     {
-        float[] angles = data.Angles;
-        Vector2[] speeds = new Vector2[angles.Length];
-        Vector3 forward = Vector3.up * data.Speed;
-
-        for (int index = 0; index < angles.Length; index++)
-        {
-            Quaternion rotation = Quaternion.AngleAxis(angles[index], Vector3.forward);
-            speeds[index] = rotation * forward;
-        }
-
-        return speeds;
+        mainSlot.EquipShot(weapon, playBounds, isFocused);
     }
 
-    // 탄 그림 전체가 나갔을 때 반환할 수 있도록 중심의 이동 범위 확장
-    private Rect GetLimits(Rect area, Sprite image)
+    // 다음 발사에 사용할 서브샷, 옵션 설정
+    private void EquipSub(SubShotData weapon)
+    {
+        subSlot.EquipShot(weapon, playBounds, isFocused);
+        Sprite optionImage = weapon.OptionImage;
+        optionBounds = ShrinkArea(playBounds, optionImage);
+        FillImages(optionImage);
+        RefreshOptions();
+    }
+
+    // 옵션 그림 전체가 영역 안에 남도록 중심의 이동 범위 축소
+    private Rect ShrinkArea(Rect area, Sprite image)
     {
         Vector2 halfSize = image.bounds.extents;
-        Vector2 min = area.min - halfSize;
-        Vector2 max = area.max + halfSize;
+        Vector2 min = area.min + halfSize;
+        Vector2 max = area.max - halfSize;
 
         return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    // 옵션 표시 칸에 같은 그림 지정
+    private void FillImages(Sprite image)
+    {
+        for (int index = 0; index < optionImages.Length; index++)
+        {
+            optionImages[index] = image;
+        }
     }
 
     // PlayerInput의 발사 버튼 상태 전달
@@ -86,42 +110,108 @@ public partial class ShotLoop : MonoBehaviour
         SyncLoop(count);
     }
 
-    // 기존 탄 이동 뒤 새 탄을 추가하고 화면 갱신
+    // PlayerInput의 Shift 상태 전달
+    public void OnFocus(InputAction.CallbackContext context)
+    {
+        bool pressed = context.ReadValueAsButton();
+        SetFocus(pressed);
+    }
+
+    // Shift 상태에 맞춰 출발 위치, 옵션 위치 변경
+    private void SetFocus(bool focused)
+    {
+        isFocused = focused;
+        mainSlot.ApplyFocus(focused);
+        subSlot.ApplyFocus(focused);
+        RefreshOptions();
+    }
+
+    // 기체 이동 시작, 정지에 맞춰 옵션 위치 갱신 여부 반영
+    public void SetMoving(bool moving)
+    {
+        isMoving = moving;
+
+        int count = shotPool.Count;
+        SyncLoop(count);
+    }
+
+    // 기존 탄 이동, 옵션 위치 갱신 뒤 새 탄을 추가하고 화면 갱신
     private void LateUpdate()
     {
         float delta = Time.deltaTime;
         double now = Time.timeAsDouble;
         shotPool.MoveShots(delta);
+        PlaceOptions();
         FireVolley(now);
 
         Vector2[] positions = shotPool.Positions;
         int count = shotPool.Count;
         Sprite[] images = shotPool.Images;
         frameReady.Invoke(positions, images, count);
+        ShowOptions();
         SyncLoop(count);
     }
 
-    // 한 묶음이 모두 들어갈 때 발사 시각 기록
+    // 옵션 위치 계산 뒤 화면 갱신
+    private void RefreshOptions()
+    {
+        PlaceOptions();
+        ShowOptions();
+    }
+
+    // 기체 중심 기준 옵션 위치를 영역 안으로 제한해 계산
+    private void PlaceOptions()
+    {
+        Vector2 center = optionCenter.position;
+        subSlot.PlaceLanes(center);
+        subSlot.ClampLanes(optionBounds);
+    }
+
+    // 옵션 위치, 그림 전달
+    private void ShowOptions()
+    {
+        Vector2[] positions = subSlot.Positions;
+        int count = subSlot.Count;
+        optionMoved.Invoke(positions, optionImages, count);
+    }
+
+    // 메인샷, 서브샷 묶음이 모두 들어갈 때 함께 발사하고 발사 시각 기록
     private void FireVolley(double now)
     {
-        int free = mainShot.Capacity - shotPool.Count;
-        float interval = mainShot.Interval;
-        int needed = shotVolley.Length;
+        ShotData mainData = mainSlot.Data;
+        SubShotData subData = subSlot.Data;
+        int total = mainData.Capacity + subData.Capacity;
+        int free = total - shotPool.Count;
+        int needed = mainSlot.Count + subSlot.Count;
+        float interval = mainData.Interval;
         bool ready = shotGate.CheckShot(now, free, needed, interval);
 
         if (ready)
         {
             Vector2 origin = muzzle.position;
-            Sprite image = mainShot.Image;
-            shotPool.AddVolley(origin, shotVolley, image, shotLimits);
+            mainSlot.PlaceLanes(origin);
+            AddSlot(mainSlot);
+            AddSlot(subSlot);
             shotGate.RecordShot(now);
         }
     }
 
-    // 다음 프레임 실행 여부 반영
+    // 한 칸의 묶음을 탄 보관에 추가
+    private void AddSlot<T>(ShotSlot<T> slot) where T : ShotPattern
+    {
+        Vector2[] origins = slot.Positions;
+        Vector2[] volley = slot.Volley;
+        T weapon = slot.Data;
+        Sprite image = weapon.Image;
+        Rect limits = slot.Limits;
+        shotPool.AddVolley(origins, volley, image, limits);
+    }
+
+    // 다음 프레임 실행 여부 반영 (탄, 발사 요청, 기체 이동 중 하나라도 있으면 실행)
     private void SyncLoop(int count)
     {
         bool needed = shotGate.NeedsTick(count);
-        enabled = needed;
+        bool running = needed || isMoving;
+        enabled = running;
     }
 }

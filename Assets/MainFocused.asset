@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b2f6fe14ea4fa74b93040abd521ed08, type: 3}
   m_Name: MainFocused
   m_EditorClassIdentifier: Assembly-CSharp::ShotData
-  interval: 0.1
   speed: 36
-  angles:
-  - 0
+  lanes:
+  - angle: 0
+    offset: {x: 0, y: 0}
+    focusOffset: {x: 0, y: 0}
   image: {fileID: 21300000, guid: e65429d7df181ea4786ef1655d15a317, type: 3}
   capacity: 64
+  interval: 0.1
