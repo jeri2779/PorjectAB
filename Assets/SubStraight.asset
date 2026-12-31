@@ -23,4 +23,5 @@ MonoBehaviour:
   image: {fileID: -6355793732552440860, guid: 3b1dff270dcd2af4ea346704b028bffa, type: 3}
   capacity: 16
   hitRadius: 0.25
+  hitDamage: 1
   optionImage: {fileID: -4695794735445726691, guid: b1a257f3f3d496d4883561ee54145790, type: 3}
