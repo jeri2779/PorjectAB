@@ -27,7 +27,7 @@ public class ShotHitRule
                 continue;
             }
 
-            shotPool.ReturnShot(shotIndex);
+            ApplyHit(shotPool, shotIndex, hitEnemy);
         }
     }
 
@@ -39,5 +39,14 @@ public class ShotHitRule
         float shotRadius       = shotWeapon.HitRadius;
 
         return hitJudge.FindHitEnemy(visibleEnemies.VisibleAreas, shotCenter, shotRadius);
+    }
+
+    // 충돌한 탄의 결과 적용
+    private void ApplyHit(ShotPool shotPool, int shotIndex, EnemyHitArea hitEnemy)
+    {
+        ShotPattern shotWeapon  = shotPool.ShotWeapons[shotIndex];
+        EnemyHealth enemyHealth = hitEnemy.EnemyHealth;
+        enemyHealth.TakeDamage(shotWeapon.HitDamage);
+        shotPool.ReturnShot(shotIndex);
     }
 }

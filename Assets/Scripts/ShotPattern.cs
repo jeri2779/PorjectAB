@@ -7,6 +7,7 @@ public abstract class ShotPattern : ScriptableObject
     private const int MinCapacity = 1;
 
     private const float MinRadius = 0.001f;
+    private const int NoHitDamage = 0;
 
     // 탄속 (유닛/초)
     [SerializeField]
@@ -37,4 +38,7 @@ public abstract class ShotPattern : ScriptableObject
     public Sprite Image => image;
     public int Capacity => capacity;
     public float HitRadius => hitRadius;
+
+    // 탄 한 발이 적에게 주는 피해 (0이면 피해 없음)
+    public virtual int HitDamage => NoHitDamage;
 }
