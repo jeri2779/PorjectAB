@@ -5,6 +5,7 @@ public abstract class ShotPattern : ScriptableObject
 {
     private const float MinSpeed = 0.001f;
     private const int MinCapacity = 1;
+    private const float NoHitRadius = 0f;
 
     // 탄속 (유닛/초)
     [SerializeField]
@@ -29,4 +30,8 @@ public abstract class ShotPattern : ScriptableObject
     public int LaneCount => lanes.Length;
     public Sprite Image => image;
     public int Capacity => capacity;
+
+    // 충돌 판정에 쓰는 탄 반지름 (0이면 적에 닿지 않는 탄)
+    public virtual float HitRadius => NoHitRadius;
+    public bool CanHitEnemy => HitRadius > NoHitRadius;
 }

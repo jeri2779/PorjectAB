@@ -1,9 +1,9 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
-// 기체의 벽 보정이 끝난 뒤 메인샷, 서브샷 발사
-[DefaultExecutionOrder(1)]
+// 메인샷, 서브샷 발사
 public partial class ShotLoop : MonoBehaviour
 {
     [SerializeField]
@@ -30,6 +30,11 @@ public partial class ShotLoop : MonoBehaviour
 
     [SerializeField]
     private UnityEvent<Vector2[], Sprite[], int> optionMoved;
+
+    // 매 프레임 실행이 필요한지 알림 (전투 순서 담당 연결)
+    public event Action<bool> RunningChanged = delegate { };
+
+    public ShotPool PlayerShots => shotPool;
 
     private readonly ShotGate shotGate = new ShotGate();
     private readonly ShotPool shotPool = new ShotPool();
@@ -135,15 +140,16 @@ public partial class ShotLoop : MonoBehaviour
         SyncLoop(count);
     }
 
-    // 기존 탄 이동, 옵션 위치 갱신 뒤 새 탄을 추가하고 화면 갱신
-    private void LateUpdate()
+    // 옵션 위치 갱신 뒤 새 탄 추가
+    public void FireShots(double now)
     {
-        float delta = Time.deltaTime;
-        double now = Time.timeAsDouble;
-        shotPool.MoveShots(delta);
         PlaceOptions();
         FireVolley(now);
+    }
 
+    // 탄, 옵션 화면 갱신 뒤 다음 프레임 실행 여부 반영
+    public void ShowShots()
+    {
         Vector2[] positions = shotPool.Positions;
         int count = shotPool.Count;
         Sprite[] images = shotPool.Images;
@@ -202,9 +208,8 @@ public partial class ShotLoop : MonoBehaviour
         Vector2[] origins = slot.Positions;
         Vector2[] volley = slot.Volley;
         T weapon = slot.Data;
-        Sprite image = weapon.Image;
         Rect limits = slot.Limits;
-        shotPool.AddVolley(origins, volley, image, limits);
+        shotPool.AddVolley(origins, volley, weapon, limits);
     }
 
     // 다음 프레임 실행 여부 반영 (탄, 발사 요청, 기체 이동 중 하나라도 있으면 실행)
@@ -212,6 +217,6 @@ public partial class ShotLoop : MonoBehaviour
     {
         bool needed = shotGate.NeedsTick(count);
         bool running = needed || isMoving;
-        enabled = running;
+        RunningChanged(running);
     }
 }
