@@ -10,6 +10,10 @@ public class EnemyHitArea : MonoBehaviour
     [Min(MinRadius)]
     private float hitRadius = 0.5f;
 
+    [SerializeField]
+    private EnemyHealth enemyHealth;
+
     public Vector2 HitCenter => transform.position;
     public float HitRadius => hitRadius;
+    public EnemyHealth EnemyHealth => enemyHealth;
 }

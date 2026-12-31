@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 // 플레이 시작 시 적 1마리 등장
@@ -16,7 +15,7 @@ public class EnemySpawner : MonoBehaviour
 
     private readonly EnemyList enemyList = new EnemyList();
 
-    public IReadOnlyList<EnemyHitArea> EnemyAreas => enemyList.EnemyAreas;
+    public EnemyList SpawnedEnemies => enemyList;
 
     // 플레이 시작 직후 등장 실행
     private void Awake()

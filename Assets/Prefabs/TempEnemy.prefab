@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1701770020285638665}
   - component: {fileID: 427133089111179952}
   - component: {fileID: 3120966012025123101}
+  - component: {fileID: 3120966012025123102}
   m_Layer: 0
   m_Name: TempEnemy
   m_TagString: Untagged
@@ -105,3 +106,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitArea
   hitRadius: 0.5
+  enemyHealth: {fileID: 3120966012025123102}
+--- !u!114 &3120966012025123102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5556467818451509261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec21be6d14340dd94aeea5b6bbc82c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
+  maxHealth: 10

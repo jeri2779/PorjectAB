@@ -13,6 +13,7 @@ public class CombatLoop : MonoBehaviour
     [SerializeField]
     private EnemySpawner enemySpawner;
 
+    private readonly EnemyDeathRule deathRule = new EnemyDeathRule();
     private ShotHitRule hitRule;
 
     // 충돌 규칙 준비, 실행 여부 알림 연결
@@ -37,12 +38,14 @@ public class CombatLoop : MonoBehaviour
     // 한 프레임의 전투 순서 호출
     private void LateUpdate()
     {
-        float deltaTime    = Time.deltaTime;
-        double currentTime = Time.timeAsDouble;
-        ShotPool shotPool  = shotLoop.PlayerShots;
+        float deltaTime     = Time.deltaTime;
+        double currentTime  = Time.timeAsDouble;
+        ShotPool shotPool   = shotLoop.PlayerShots;
+        EnemyList enemyList = enemySpawner.SpawnedEnemies;
 
         shotPool.MoveShots(deltaTime);
-        hitRule.ResolveHits(shotPool, enemySpawner.EnemyAreas);
+        hitRule.ResolveHits(shotPool, enemyList.EnemyAreas);
+        deathRule.ResolveDeaths(enemyList);
         shotLoop.FireShots(currentTime);
         shotLoop.ShowShots();
 

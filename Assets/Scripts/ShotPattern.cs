@@ -7,6 +7,7 @@ public abstract class ShotPattern : ScriptableObject
     private const int MinCapacity = 1;
 
     private const float MinRadius = 0.001f;
+    private const int MinDamage   = 1;
 
     // 탄속 (유닛/초)
     [SerializeField]
@@ -31,10 +32,16 @@ public abstract class ShotPattern : ScriptableObject
     [Min(MinRadius)]
     private float hitRadius;
 
+    // 탄 한 발이 적에게 주는 피해
+    [SerializeField]
+    [Min(MinDamage)]
+    private int hitDamage = 1;
+
     public float Speed => speed;
     public ShotLane[] Lanes => lanes;
     public int LaneCount => lanes.Length;
     public Sprite Image => image;
     public int Capacity => capacity;
     public float HitRadius => hitRadius;
+    public int HitDamage => hitDamage;
 }

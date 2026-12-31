@@ -12,4 +12,10 @@ public class EnemyList
     {
         enemyAreas.Add(enemyArea);
     }
+
+    // 격추된 적 제거
+    public void RemoveEnemy(EnemyHitArea enemyArea)
+    {
+        enemyAreas.Remove(enemyArea);
+    }
 }
