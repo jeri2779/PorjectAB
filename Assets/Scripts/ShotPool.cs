@@ -7,11 +7,13 @@ public class ShotPool
     private Vector2[] shotVelocities;
     private Rect[] exitBounds;
     private Sprite[] shotImages;
+    private ShotPattern[] shotWeapons;
     private int activeCount;
 
     public Vector2[] Positions => shotPositions;
     public int Count => activeCount;
     public Sprite[] Images => shotImages;
+    public ShotPattern[] ShotWeapons => shotWeapons;
 
     // 최대 탄 수만큼 저장 공간 확보
     public void PreparePool(int capacity)
@@ -20,6 +22,7 @@ public class ShotPool
         shotVelocities = new Vector2[capacity];
         exitBounds = new Rect[capacity];
         shotImages = new Sprite[capacity];
+        shotWeapons = new ShotPattern[capacity];
         activeCount = 0;
     }
 
@@ -67,24 +70,26 @@ public class ShotPool
     }
 
     // 마지막 활성 탄으로 빈자리 채우기
-    private void ReturnShot(int index)
+    public void ReturnShot(int index)
     {
         activeCount--;
         shotPositions[index] = shotPositions[activeCount];
         shotVelocities[index] = shotVelocities[activeCount];
         exitBounds[index] = exitBounds[activeCount];
         shotImages[index] = shotImages[activeCount];
+        shotWeapons[index] = shotWeapons[activeCount];
     }
 
     // 한 묶음 전체가 들어갈 자리를 확인한 뒤 호출
-    public void AddVolley(Vector2[] origins, Vector2[] volley, Sprite image, Rect limits)
+    public void AddVolley(Vector2[] origins, Vector2[] volley, ShotPattern weapon, Rect limits)
     {
         for (int index = 0; index < volley.Length; index++)
         {
             shotPositions[activeCount] = origins[index];
             shotVelocities[activeCount] = volley[index];
             exitBounds[activeCount] = limits;
-            shotImages[activeCount] = image;
+            shotImages[activeCount] = weapon.Image;
+            shotWeapons[activeCount] = weapon;
             activeCount++;
         }
     }

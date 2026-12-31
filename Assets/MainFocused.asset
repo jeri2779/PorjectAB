@@ -19,4 +19,5 @@ MonoBehaviour:
     focusOffset: {x: 0, y: 0}
   image: {fileID: 21300000, guid: e65429d7df181ea4786ef1655d15a317, type: 3}
   capacity: 64
+  hitRadius: 0.18
   interval: 0.1

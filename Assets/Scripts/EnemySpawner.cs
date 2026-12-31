@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // 플레이 시작 시 적 1마리 등장
@@ -13,17 +14,24 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField]
     private Vector2 spawnRatio;
 
+    private readonly EnemyList enemyList = new EnemyList();
+
+    public IReadOnlyList<EnemyHitArea> EnemyAreas => enemyList.EnemyAreas;
+
     // 플레이 시작 직후 등장 실행
     private void Awake()
     {
-        SpawnEnemy();
+        EnemyHitArea enemyArea = SpawnEnemy();
+        enemyList.AddEnemy(enemyArea);
     }
 
     // 비율 위치에 적 생성
-    private void SpawnEnemy()
+    private EnemyHitArea SpawnEnemy()
     {
         Vector2 spawnPosition = playArea.GetPosition(spawnRatio);
 
-        Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+        GameObject enemyObject = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
+
+        return enemyObject.GetComponent<EnemyHitArea>();
     }
 }
