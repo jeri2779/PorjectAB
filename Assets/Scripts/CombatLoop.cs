@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 기체의 벽 보정이 끝난 뒤 탄 이동, 충돌, 발사, 표시 순서 호출
+// 기체의 벽 보정이 끝난 뒤 한 프레임의 전투 순서 호출
 [DefaultExecutionOrder(1)]
 public class CombatLoop : MonoBehaviour
 {
@@ -37,13 +37,16 @@ public class CombatLoop : MonoBehaviour
     // 한 프레임의 전투 순서 호출
     private void LateUpdate()
     {
-        float deltaTime = Time.deltaTime;
+        float deltaTime    = Time.deltaTime;
         double currentTime = Time.timeAsDouble;
-        ShotPool shotPool = shotLoop.PlayerShots;
+        ShotPool shotPool  = shotLoop.PlayerShots;
 
         shotPool.MoveShots(deltaTime);
         hitRule.ResolveHits(shotPool, enemySpawner.EnemyAreas);
         shotLoop.FireShots(currentTime);
         shotLoop.ShowShots();
+
+        int shotCount = shotPool.Count;
+        shotLoop.SyncLoop(shotCount);
     }
 }

@@ -147,7 +147,7 @@ public partial class ShotLoop : MonoBehaviour
         FireVolley(now);
     }
 
-    // 탄, 옵션 화면 갱신 뒤 다음 프레임 실행 여부 반영
+    // 탄, 옵션 화면 갱신
     public void ShowShots()
     {
         Vector2[] positions = shotPool.Positions;
@@ -155,7 +155,6 @@ public partial class ShotLoop : MonoBehaviour
         Sprite[] images = shotPool.Images;
         frameReady.Invoke(positions, images, count);
         ShowOptions();
-        SyncLoop(count);
     }
 
     // 옵션 위치 계산 뒤 화면 갱신
@@ -213,7 +212,7 @@ public partial class ShotLoop : MonoBehaviour
     }
 
     // 다음 프레임 실행 여부 반영 (탄, 발사 요청, 기체 이동 중 하나라도 있으면 실행)
-    private void SyncLoop(int count)
+    public void SyncLoop(int count)
     {
         bool needed = shotGate.NeedsTick(count);
         bool running = needed || isMoving;

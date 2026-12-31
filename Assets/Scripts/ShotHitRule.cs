@@ -1,41 +1,43 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 적과 충돌한 탄 제거
+// 적과 충돌한 탄 처리
 public class ShotHitRule
 {
-    private readonly ShotHitJudge hitJudge;
+    private readonly ShotHitJudge hitJudge = new ShotHitJudge();
+    private readonly VisibleEnemies visibleEnemies;
 
-    // 플레이 영역 기준 판정 담당 준비
+    // 플레이 영역 기준 화면 안 적 선별 담당 준비
     public ShotHitRule(Rect playBounds)
     {
-        hitJudge = new ShotHitJudge(playBounds);
+        visibleEnemies = new VisibleEnemies(playBounds);
     }
 
     // 뒤에서부터 처리해 빈자리로 옮긴 탄이 두 번 판정되지 않도록 처리
     public void ResolveHits(ShotPool shotPool, IReadOnlyList<EnemyHitArea> enemyAreas)
     {
-        hitJudge.UpdateEnemies(enemyAreas);
+        visibleEnemies.UpdateEnemies(enemyAreas);
 
         for (int shotIndex = shotPool.Count - 1; shotIndex >= 0; shotIndex--)
         {
-            ShotPattern shotWeapon = shotPool.ShotWeapons[shotIndex];
-            ResolveShot(shotPool, shotIndex, shotWeapon);
+            EnemyHitArea hitEnemy = FindHitEnemy(shotPool, shotIndex);
+
+            if (hitEnemy == null)
+            {
+                continue;
+            }
+
+            shotPool.ReturnShot(shotIndex);
         }
     }
 
-    // 탄 하나가 적과 충돌했으면 제거
-    private void ResolveShot(ShotPool shotPool, int shotIndex, ShotPattern shotWeapon)
+    // 탄 하나와 충돌한 적 조회 (없으면 null)
+    private EnemyHitArea FindHitEnemy(ShotPool shotPool, int shotIndex)
     {
-        Vector2 shotCenter = shotPool.Positions[shotIndex];
-        float shotRadius = shotWeapon.HitRadius;
-        EnemyHitArea hitEnemy = hitJudge.FindHitEnemy(shotCenter, shotRadius);
+        Vector2 shotCenter     = shotPool.Positions[shotIndex];
+        ShotPattern shotWeapon = shotPool.ShotWeapons[shotIndex];
+        float shotRadius       = shotWeapon.HitRadius;
 
-        if (hitEnemy == null)
-        {
-            return;
-        }
-
-        shotPool.ReturnShot(shotIndex);
+        return hitJudge.FindHitEnemy(visibleEnemies.VisibleAreas, shotCenter, shotRadius);
     }
 }
