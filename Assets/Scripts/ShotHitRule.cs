@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 적에 닿은 탄 제거
+// 적과 충돌한 탄 제거
 public class ShotHitRule
 {
     private readonly ShotHitJudge hitJudge;
@@ -20,15 +20,11 @@ public class ShotHitRule
         for (int shotIndex = shotPool.Count - 1; shotIndex >= 0; shotIndex--)
         {
             ShotPattern shotWeapon = shotPool.ShotWeapons[shotIndex];
-
-            if (shotWeapon.CanHitEnemy)
-            {
-                ResolveShot(shotPool, shotIndex, shotWeapon);
-            }
+            ResolveShot(shotPool, shotIndex, shotWeapon);
         }
     }
 
-    // 탄 하나가 적에 닿았으면 제거
+    // 탄 하나가 적과 충돌했으면 제거
     private void ResolveShot(ShotPool shotPool, int shotIndex, ShotPattern shotWeapon)
     {
         Vector2 shotCenter = shotPool.Positions[shotIndex];
