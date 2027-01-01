@@ -33,7 +33,7 @@ public class VisibleEnemies
     }
 
     // 적 판정 범위를 감싼 사각형이 플레이 영역에 걸치는지 확인
-    private bool CheckVisible(EnemyHitArea enemyArea)
+    public bool CheckVisible(EnemyHitArea enemyArea)
     {
         float hitDiameter  = enemyArea.HitRadius * 2f;
         Vector2 boxSize    = new Vector2(hitDiameter, hitDiameter);
