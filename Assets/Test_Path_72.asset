@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e5964cdb03198149a7b7bcbfa8d47b3, type: 3}
+  m_Name: Test_Path_72
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPath
+  startRatio: {x: 0.5, y: 1.1}
+  pathSteps:
+  - rid: 6790339752025128986
+  - rid: 6790339752025128987
+  - rid: 6790339752025128988
+  references:
+    version: 2
+    RefIds:
+    - rid: 6790339752025128986
+      type: {class: SlowDownStep, ns: , asm: Assembly-CSharp}
+      data:
+        stepSeconds: 1
+        targetRatio: {x: 0.5, y: 0.8}
+    - rid: 6790339752025128987
+      type: {class: StraightStep, ns: , asm: Assembly-CSharp}
+      data:
+        stepSeconds: 1
+        targetRatio: {x: 0.5, y: 0.8}
+    - rid: 6790339752025128988
+      type: {class: AimStep, ns: , asm: Assembly-CSharp}
+      data:
+        stepSeconds: 3
+        moveSpeed: 5
