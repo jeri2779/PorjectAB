@@ -3,6 +3,8 @@ using UnityEngine;
 // 장착한 무기 한 칸의 탄 속도, 출발 위치, 퇴장 경계 보관
 public class ShotSlot<T> where T : ShotPattern
 {
+    private readonly ShotExitArea exitArea = new ShotExitArea();
+
     private T weaponData;
     private Vector2[] laneSpeeds;
     private Vector2[] normalOffsets;
@@ -28,7 +30,7 @@ public class ShotSlot<T> where T : ShotPattern
         ApplyFocus(focused);
         lanePositions = new Vector2[lanes.Length];
         Sprite image = weapon.Image;
-        exitLimits = GetLimits(area, image);
+        exitLimits = exitArea.GetLimits(area, image);
     }
 
     // 탄 줄별 속도 계산
@@ -59,16 +61,6 @@ public class ShotSlot<T> where T : ShotPattern
             normalOffsets[index] = lane.Offset;
             focusOffsets[index] = lane.FocusOffset;
         }
-    }
-
-    // 탄 그림 전체가 나갔을 때 반환할 수 있도록 중심의 이동 범위 확장
-    private Rect GetLimits(Rect area, Sprite image)
-    {
-        Vector2 halfSize = image.bounds.extents;
-        Vector2 min = area.min - halfSize;
-        Vector2 max = area.max + halfSize;
-
-        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     // Shift 상태에 맞는 출발 위치 차이 선택

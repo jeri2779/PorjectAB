@@ -1,26 +1,16 @@
 using UnityEngine;
 
 // 메인샷, 서브샷이 함께 쓰는 탄 설정
-public abstract class ShotPattern : ScriptableObject
+public abstract class ShotPattern : ShotSpec
 {
-    private const float MinSpeed = 0.001f;
     private const int MinCapacity = 1;
 
     private const float MinRadius = 0.001f;
     private const int MinDamage   = 1;
 
-    // 탄속 (유닛/초)
-    [SerializeField]
-    [Min(MinSpeed)]
-    private float speed;
-
     // 한 번에 나가는 탄 줄 목록 (줄마다 1발)
     [SerializeField]
     private ShotLane[] lanes;
-
-    // 탄에 표시할 그림
-    [SerializeField]
-    private Sprite image;
 
     // 동시에 비행할 수 있는 최대 탄 수 (발)
     [SerializeField]
@@ -37,10 +27,8 @@ public abstract class ShotPattern : ScriptableObject
     [Min(MinDamage)]
     private int hitDamage = 1;
 
-    public float Speed => speed;
     public ShotLane[] Lanes => lanes;
     public int LaneCount => lanes.Length;
-    public Sprite Image => image;
     public int Capacity => capacity;
     public float HitRadius => hitRadius;
     public int HitDamage => hitDamage;
