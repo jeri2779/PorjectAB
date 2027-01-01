@@ -14,7 +14,7 @@ public class ShotHitRule
     }
 
     // 뒤에서부터 처리해 빈자리로 옮긴 탄이 두 번 판정되지 않도록 처리
-    public void ResolveHits(ShotPool shotPool, IReadOnlyList<EnemyHitArea> enemyAreas)
+    public void ResolveHits(ShotPool<ShotPattern> shotPool, IReadOnlyList<EnemyHitArea> enemyAreas)
     {
         visibleEnemies.UpdateEnemies(enemyAreas);
 
@@ -32,7 +32,7 @@ public class ShotHitRule
     }
 
     // 탄 하나와 충돌한 적 조회 (없으면 null)
-    private EnemyHitArea FindHitEnemy(ShotPool shotPool, int shotIndex)
+    private EnemyHitArea FindHitEnemy(ShotPool<ShotPattern> shotPool, int shotIndex)
     {
         Vector2 shotCenter     = shotPool.Positions[shotIndex];
         ShotPattern shotWeapon = shotPool.ShotWeapons[shotIndex];
@@ -42,14 +42,14 @@ public class ShotHitRule
     }
 
     // 충돌한 탄의 결과 적용
-    private void ApplyHit(ShotPool shotPool, int shotIndex, EnemyHitArea hitEnemy)
+    private void ApplyHit(ShotPool<ShotPattern> shotPool, int shotIndex, EnemyHitArea hitEnemy)
     {
         DamageEnemy(shotPool, shotIndex, hitEnemy);
         shotPool.ReturnShot(shotIndex);
     }
 
     // 탄의 피해만큼 적 체력 감소
-    private void DamageEnemy(ShotPool shotPool, int shotIndex, EnemyHitArea hitEnemy)
+    private void DamageEnemy(ShotPool<ShotPattern> shotPool, int shotIndex, EnemyHitArea hitEnemy)
     {
         ShotPattern shotWeapon  = shotPool.ShotWeapons[shotIndex];
         EnemyHealth enemyHealth = hitEnemy.EnemyHealth;

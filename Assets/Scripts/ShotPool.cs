@@ -1,19 +1,19 @@
 using UnityEngine;
 
 // 배열 앞쪽에 비행 중인 탄을 빈칸 없이 보관
-public class ShotPool
+public class ShotPool<T> where T : ShotSpec
 {
     private Vector2[] shotPositions;
     private Vector2[] shotVelocities;
     private Rect[] exitBounds;
     private Sprite[] shotImages;
-    private ShotPattern[] shotWeapons;
+    private T[] shotWeapons;
     private int activeCount;
 
     public Vector2[] Positions => shotPositions;
     public int Count => activeCount;
     public Sprite[] Images => shotImages;
-    public ShotPattern[] ShotWeapons => shotWeapons;
+    public T[] ShotWeapons => shotWeapons;
 
     // 최대 탄 수만큼 저장 공간 확보
     public void PreparePool(int capacity)
@@ -22,7 +22,7 @@ public class ShotPool
         shotVelocities = new Vector2[capacity];
         exitBounds = new Rect[capacity];
         shotImages = new Sprite[capacity];
-        shotWeapons = new ShotPattern[capacity];
+        shotWeapons = new T[capacity];
         activeCount = 0;
     }
 
@@ -81,7 +81,7 @@ public class ShotPool
     }
 
     // 한 묶음 전체가 들어갈 자리를 확인한 뒤 호출
-    public void AddVolley(Vector2[] origins, Vector2[] volley, ShotPattern weapon, Rect limits)
+    public void AddVolley(Vector2[] origins, Vector2[] volley, T weapon, Rect limits)
     {
         for (int index = 0; index < volley.Length; index++)
         {

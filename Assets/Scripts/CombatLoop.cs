@@ -40,10 +40,10 @@ public class CombatLoop : MonoBehaviour
     // 한 프레임의 전투 순서 호출
     private void LateUpdate()
     {
-        float deltaTime     = Time.deltaTime;
-        double currentTime  = Time.timeAsDouble;
-        ShotPool shotPool   = shotLoop.PlayerShots;
-        EnemyList enemyList = enemySpawner.SpawnedEnemies;
+        float deltaTime                = Time.deltaTime;
+        double currentTime             = Time.timeAsDouble;
+        ShotPool<ShotPattern> shotPool = shotLoop.PlayerShots;
+        EnemyList enemyList            = enemySpawner.SpawnedEnemies;
 
         shotPool.MoveShots(deltaTime);
         hitRule.ResolveHits(shotPool, enemyList.EnemyAreas);

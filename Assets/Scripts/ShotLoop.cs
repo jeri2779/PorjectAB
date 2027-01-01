@@ -34,10 +34,10 @@ public partial class ShotLoop : MonoBehaviour
     // 매 프레임 실행이 필요한지 알림 (전투 순서 담당 연결)
     public event Action<bool> RunningChanged = delegate { };
 
-    public ShotPool PlayerShots => shotPool;
+    public ShotPool<ShotPattern> PlayerShots => shotPool;
 
     private readonly ShotGate shotGate = new ShotGate();
-    private readonly ShotPool shotPool = new ShotPool();
+    private readonly ShotPool<ShotPattern> shotPool = new ShotPool<ShotPattern>();
     private readonly ShotSlot<ShotData> mainSlot = new ShotSlot<ShotData>();
     private readonly ShotSlot<SubShotData> subSlot = new ShotSlot<SubShotData>();
 
