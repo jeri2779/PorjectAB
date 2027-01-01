@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 427133089111179952}
   - component: {fileID: 3120966012025123101}
   - component: {fileID: 3120966012025123102}
+  - component: {fileID: 2861584332843068279}
   m_Layer: 0
   m_Name: TempEnemy
   m_TagString: Untagged
@@ -107,6 +108,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitArea
   hitRadius: 0.5
   enemyHealth: {fileID: 3120966012025123102}
+  enemyScore: {fileID: 2861584332843068279}
 --- !u!114 &3120966012025123102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120,3 +122,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   maxHealth: 10
+--- !u!114 &2861584332843068279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5556467818451509261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd4af470747b99449252a1635cb6e27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyScore
+  killScore: 100

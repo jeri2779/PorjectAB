@@ -16,6 +16,8 @@ public class CombatLoop : MonoBehaviour
     private readonly EnemyDeathRule deathRule = new EnemyDeathRule();
     private ShotHitRule hitRule;
 
+    public EnemyDeathRule DeathRule => deathRule;
+
     // 충돌 규칙 준비, 실행 여부 알림 연결
     private void Awake()
     {

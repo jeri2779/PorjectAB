@@ -13,7 +13,11 @@ public class EnemyHitArea : MonoBehaviour
     [SerializeField]
     private EnemyHealth enemyHealth;
 
+    [SerializeField]
+    private EnemyScore enemyScore;
+
     public Vector2 HitCenter => transform.position;
     public float HitRadius => hitRadius;
     public EnemyHealth EnemyHealth => enemyHealth;
+    public EnemyScore EnemyScore => enemyScore;
 }
