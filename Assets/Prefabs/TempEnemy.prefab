@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 3120966012025123102}
   - component: {fileID: 2861584332843068279}
   - component: {fileID: 5086648697133900711}
+  - component: {fileID: 6086648697133900712}
+  - component: {fileID: 6086648697133900713}
   m_Layer: 0
   m_Name: TempEnemy
   m_TagString: Untagged
@@ -151,3 +153,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BulletTimer
   bulletData: {fileID: 11400000, guid: cef191ac33bbacd498a5bdf889e40966, type: 2}
+--- !u!114 &6086648697133900712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5556467818451509261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f908ca1d204643149d413abe8d03098d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyPathLink
+  motionChannel: {fileID: 11400000, guid: 79fd71d670594690ac6da7557ba36e16, type: 2}
+  enemyPath: {fileID: 11400000, guid: e11a9185885c44eeb544111b4674f750, type: 2}
+  positionChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 6086648697133900713}
+        m_TargetAssemblyTypeName: EnemyView, Assembly-CSharp
+        m_MethodName: ShowPosition
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &6086648697133900713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5556467818451509261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 021d569755b341f0b195cffaa0285646, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyView
