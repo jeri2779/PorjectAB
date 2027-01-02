@@ -11,7 +11,7 @@ public class CombatLoop : MonoBehaviour
     private ShotLoop shotLoop;
 
     [SerializeField]
-    private EnemySpawner enemySpawner;
+    private EnemyList enemyList;
 
     private readonly EnemyDeathRule deathRule = new EnemyDeathRule();
     private ShotHitRule hitRule;
@@ -43,7 +43,6 @@ public class CombatLoop : MonoBehaviour
         float deltaTime                = Time.deltaTime;
         double currentTime             = Time.timeAsDouble;
         ShotPool<ShotPattern> shotPool = shotLoop.PlayerShots;
-        EnemyList enemyList            = enemySpawner.SpawnedEnemies;
 
         shotPool.MoveShots(deltaTime);
         hitRule.ResolveHits(shotPool, enemyList.EnemyAreas);

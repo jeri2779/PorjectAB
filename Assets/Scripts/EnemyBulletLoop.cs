@@ -11,7 +11,7 @@ public class EnemyBulletLoop : MonoBehaviour
     private PlayArea playArea;
 
     [SerializeField]
-    private EnemySpawner enemySpawner;
+    private EnemyList enemyList;
 
     // 조준탄이 향할 기체
     [SerializeField]
@@ -47,7 +47,6 @@ public class EnemyBulletLoop : MonoBehaviour
         float deltaTime        = Time.deltaTime;
         double currentTime     = Time.timeAsDouble;
         Vector2 playerPosition = playerBody.position;
-        EnemyList enemyList    = enemySpawner.SpawnedEnemies;
 
         bulletPool.MoveShots(deltaTime);
         fireRule.FireBullets(enemyList, playerPosition, currentTime);

@@ -830,10 +830,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1953772395}
     - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
-      propertyPath: enemySpawner
-      value: 
-      objectReference: {fileID: 121984558}
-    - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
       propertyPath: bulletCapacity
       value: 1000
       objectReference: {fileID: 0}
@@ -1016,7 +1012,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CombatLoop
   playArea: {fileID: 1665604721}
   shotLoop: {fileID: 1142058308}
-  enemySpawner: {fileID: 121984558}
+  enemyList: {fileID: 11400000, guid: 757a7b85909c49b6af140c552e7c60b1, type: 2}
 --- !u!1 &1019686889
 GameObject:
   m_ObjectHideFlags: 0
@@ -1741,54 +1737,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1025780a358a48c3a86205c5cc801565, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitArea
---- !u!1 &1845453709
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1845453711}
-  - component: {fileID: 1845453710}
-  m_Layer: 0
-  m_Name: TestEnemySetup
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1845453710
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1845453709}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 70fc6e92aa238584c86f3245874e70dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TestEnemySetup
-  enemySpawner: {fileID: 121984558}
-  sceneEnemies:
-  - {fileID: 1754250355}
-  - {fileID: 560785483}
---- !u!4 &1845453711
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1845453709}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1877712166
 GameObject:
   m_ObjectHideFlags: 0
@@ -2224,4 +2172,3 @@ SceneRoots:
   - {fileID: 593591232}
   - {fileID: 1754250354}
   - {fileID: 560785482}
-  - {fileID: 1845453711}

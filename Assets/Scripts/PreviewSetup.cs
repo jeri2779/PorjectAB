@@ -4,7 +4,7 @@ using UnityEngine;
 public class PreviewSetup : MonoBehaviour
 {
     [SerializeField]
-    private EnemySpawner enemySpawner;
+    private EnemyList enemyList;
 
     [SerializeField]
     private EnemyPath enemyPath;
@@ -18,10 +18,9 @@ public class PreviewSetup : MonoBehaviour
     // 적 등장 목록의 첫 기체에 이동 장치 설정
     private void Start()
     {
-        EnemyList enemyList    = enemySpawner.SpawnedEnemies;
         EnemyHitArea enemyArea = enemyList.EnemyAreas[0];
         GameObject enemyBody   = enemyArea.gameObject;
-        PathPreview preview   = enemyBody.AddComponent<PathPreview>();
+        PathPreview preview    = enemyBody.AddComponent<PathPreview>();
 
         preview.SetPreview(enemyPath, playerBody, playArea);
     }

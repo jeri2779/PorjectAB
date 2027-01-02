@@ -165,7 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CombatLoop
   playArea: {fileID: 1665604721}
   shotLoop: {fileID: 1142058308}
-  enemySpawner: {fileID: 121984558}
+  enemyList: {fileID: 11400000, guid: 757a7b85909c49b6af140c552e7c60b1, type: 2}
 --- !u!1 &121984557
 GameObject:
   m_ObjectHideFlags: 0
@@ -1797,7 +1797,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 772692a4f31b459fa72da51f58e0ce3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PreviewSetup
-  enemySpawner: {fileID: 121984558}
+  enemyList: {fileID: 11400000, guid: 757a7b85909c49b6af140c552e7c60b1, type: 2}
   enemyPath: {fileID: 11400000, guid: 4fef4cd333018ae4988ee0fc841b3155, type: 2}
   playerBody: {fileID: 1953772395}
   playArea: {fileID: 1665604721}

@@ -151,7 +151,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyBulletLoop
   playArea: {fileID: 0}
-  enemySpawner: {fileID: 0}
+  enemyList: {fileID: 11400000, guid: 757a7b85909c49b6af140c552e7c60b1, type: 2}
   playerBody: {fileID: 0}
   bulletCapacity: 1000
   viewReady:

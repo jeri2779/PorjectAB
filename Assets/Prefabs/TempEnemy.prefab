@@ -108,6 +108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitArea
   hitRadius: 0.5
+  enemyList: {fileID: 11400000, guid: 757a7b85909c49b6af140c552e7c60b1, type: 2}
   enemyHealth: {fileID: 3120966012025123102}
   enemyScore: {fileID: 2861584332843068279}
   bulletTimer: {fileID: 5086648697133900711}
