@@ -279,10 +279,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5086648697133900711, guid: 65e3a50d50b77324bb1280a96854c46a, type: 3}
+      propertyPath: bulletData
+      value: 
+      objectReference: {fileID: 11400000, guid: 647e8662a5e4a974596a2ce94974f364, type: 2}
     - target: {fileID: 5556467818451509261, guid: 65e3a50d50b77324bb1280a96854c46a, type: 3}
       propertyPath: m_Name
       value: TempEnemy (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6086648697133900712, guid: 65e3a50d50b77324bb1280a96854c46a, type: 3}
+      propertyPath: enemyPath
+      value: 
+      objectReference: {fileID: 11400000, guid: 06a1c3c2c703402195ca1bce3aeb542a, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -815,17 +823,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1953772395}
     - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
-      propertyPath: playerHitArea
+      propertyPath: playerGuard
       value: 
-      objectReference: {fileID: 1953772399}
+      objectReference: {fileID: 1953772400}
     - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
       propertyPath: playerHealth
       value: 
       objectReference: {fileID: 1953772398}
     - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
-      propertyPath: playerGuard
+      propertyPath: playerHitArea
       value: 
-      objectReference: {fileID: 1953772400}
+      objectReference: {fileID: 1953772399}
     - target: {fileID: 4301734829526787996, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -970,6 +978,53 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &680000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 680000002}
+  - component: {fileID: 680000003}
+  m_Layer: 0
+  m_Name: EnemyMotion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &680000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 680000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &680000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 680000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d24ddb412ce47dbbed81063952d78cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMotion
+  playArea: {fileID: 1665604721}
+  playerBody: {fileID: 1953772395}
+  motionChannel: {fileID: 11400000, guid: 79fd71d670594690ac6da7557ba36e16, type: 2}
 --- !u!1 &690000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1065,10 +1120,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5086648697133900711, guid: 65e3a50d50b77324bb1280a96854c46a, type: 3}
+      propertyPath: bulletData
+      value: 
+      objectReference: {fileID: 11400000, guid: e67289eb8f06a244a98cdbfd5c234bf9, type: 2}
     - target: {fileID: 5556467818451509261, guid: 65e3a50d50b77324bb1280a96854c46a, type: 3}
       propertyPath: m_Name
       value: TempEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 6086648697133900712, guid: 65e3a50d50b77324bb1280a96854c46a, type: 3}
+      propertyPath: enemyPath
+      value: 
+      objectReference: {fileID: 11400000, guid: 19d01a4f6cfe4a3286fdfadb02904f01, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2246,53 +2309,6 @@ MonoBehaviour:
   startRatio: {x: 0.5, y: -0.06}
   targetRatio: {x: 0.5, y: 0.18}
   guardSeconds: 2.5
---- !u!1 &680000001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 680000002}
-  - component: {fileID: 680000003}
-  m_Layer: 0
-  m_Name: EnemyMotion
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &680000002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 680000001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &680000003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 680000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d24ddb412ce47dbbed81063952d78cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyMotion
-  playArea: {fileID: 1665604721}
-  playerBody: {fileID: 1953772395}
-  motionChannel: {fileID: 11400000, guid: 79fd71d670594690ac6da7557ba36e16, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
