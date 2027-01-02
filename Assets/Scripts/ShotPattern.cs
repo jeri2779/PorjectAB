@@ -4,8 +4,6 @@ using UnityEngine;
 public abstract class ShotPattern : ShotSpec
 {
     private const int MinCapacity = 1;
-
-    private const float MinRadius = 0.001f;
     private const int MinDamage   = 1;
 
     // 한 번에 나가는 탄 줄 목록 (줄마다 1발)
@@ -17,11 +15,6 @@ public abstract class ShotPattern : ShotSpec
     [Min(MinCapacity)]
     private int capacity;
 
-    // 탄 판정 범위 (탄 중심에서의 거리, 유닛)
-    [SerializeField]
-    [Min(MinRadius)]
-    private float hitRadius;
-
     // 탄 한 발이 적에게 주는 피해
     [SerializeField]
     [Min(MinDamage)]
@@ -30,6 +23,5 @@ public abstract class ShotPattern : ShotSpec
     public ShotLane[] Lanes => lanes;
     public int LaneCount => lanes.Length;
     public int Capacity => capacity;
-    public float HitRadius => hitRadius;
     public int HitDamage => hitDamage;
 }

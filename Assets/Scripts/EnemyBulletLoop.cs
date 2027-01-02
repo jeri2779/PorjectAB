@@ -17,6 +17,15 @@ public class EnemyBulletLoop : MonoBehaviour
     [SerializeField]
     private Transform playerBody;
 
+    [SerializeField]
+    private PlayerHitArea playerHitArea;
+
+    [SerializeField]
+    private PlayerHealth playerHealth;
+
+    [SerializeField]
+    private PlayerGuard playerGuard;
+
     // 동시에 날아갈 수 있는 최대 적 탄 수 (발)
     [SerializeField]
     [Min(MinCapacity)]
@@ -31,6 +40,7 @@ public class EnemyBulletLoop : MonoBehaviour
     private UnityEvent<Vector2[], Sprite[], int> frameReady;
 
     private readonly ShotPool<EnemyBulletData> bulletPool = new ShotPool<EnemyBulletData>();
+    private readonly PlayerHitRule hitRule                = new PlayerHitRule();
     private EnemyFireRule fireRule;
 
     // 발사 규칙, 탄 보관, 탄 표시 준비
@@ -49,6 +59,7 @@ public class EnemyBulletLoop : MonoBehaviour
         Vector2 playerPosition = playerBody.position;
 
         bulletPool.MoveShots(deltaTime);
+        hitRule.ResolveHits(bulletPool, playerHitArea, playerHealth, playerGuard);
         fireRule.FireBullets(enemyList, playerPosition, currentTime);
         frameReady.Invoke(bulletPool.Positions, bulletPool.Images, bulletPool.Count);
     }
