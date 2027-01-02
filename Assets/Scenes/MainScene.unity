@@ -814,6 +814,18 @@ PrefabInstance:
       propertyPath: playerBody
       value: 
       objectReference: {fileID: 1953772395}
+    - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
+      propertyPath: playerHitArea
+      value: 
+      objectReference: {fileID: 1953772399}
+    - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
+      propertyPath: playerHealth
+      value: 
+      objectReference: {fileID: 1953772398}
+    - target: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
+      propertyPath: playerGuard
+      value: 
+      objectReference: {fileID: 1953772400}
     - target: {fileID: 4301734829526787996, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1830,6 +1842,10 @@ GameObject:
   - component: {fileID: 1953772392}
   - component: {fileID: 1953772396}
   - component: {fileID: 1953772397}
+  - component: {fileID: 1953772398}
+  - component: {fileID: 1953772399}
+  - component: {fileID: 1953772400}
+  - component: {fileID: 1953772401}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2119,6 +2135,80 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaKeeper
   bodyRenderer: {fileID: 1953772394}
+--- !u!114 &1953772398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953772391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7a750ba1be24048a78e5c2751cc5f8e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 3
+  healthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1953772399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953772391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc333a594b3a4359afa5251fe16b53b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitArea
+  hitRadius: 0.15
+--- !u!114 &1953772400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953772391}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42d83e8bc7204fb0bdf6e4f6f2c1e045, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerGuard
+  guardSeconds: 1.5
+  guardChanged:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1953772401}
+        m_TargetAssemblyTypeName: PlayerBlinkView, Assembly-CSharp
+        m_MethodName: SetBlinking
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1953772401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953772391}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f299e4a6f12b4757b59035b7fecb3b9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBlinkView
+  bodyRenderer: {fileID: 1953772394}
+  playerGuard: {fileID: 1953772400}
+  blinkInterval: 0.1
+  warnSeconds: 0.6
+  warnScale: 0.5
 --- !u!1 &680000001
 GameObject:
   m_ObjectHideFlags: 0
