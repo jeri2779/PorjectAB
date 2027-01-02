@@ -46,6 +46,7 @@ public partial class ShotLoop : MonoBehaviour
     private Sprite[] optionImages;
     private bool isFocused;
     private bool isMoving;
+    private bool optionsVisible = true;
 
     partial void ReserveSlots(ref int mainCapacity, ref int subCapacity, ref int optionCount);
 
@@ -140,6 +141,22 @@ public partial class ShotLoop : MonoBehaviour
         SyncLoop(count);
     }
 
+    // 발사 입력, 예약 취소 뒤 실행 여부 갱신
+    public void StopShot()
+    {
+        shotGate.CancelShot();
+
+        int count = shotPool.Count;
+        SyncLoop(count);
+    }
+
+    // 옵션 표시 여부 설정 뒤 화면 갱신
+    public void SetOptions(bool visible)
+    {
+        optionsVisible = visible;
+        RefreshOptions();
+    }
+
     // 옵션 위치 갱신 뒤 새 탄 추가
     public void FireShots(double now)
     {
@@ -158,7 +175,7 @@ public partial class ShotLoop : MonoBehaviour
     }
 
     // 옵션 위치 계산 뒤 화면 갱신
-    private void RefreshOptions()
+    public void RefreshOptions()
     {
         PlaceOptions();
         ShowOptions();
@@ -176,7 +193,13 @@ public partial class ShotLoop : MonoBehaviour
     private void ShowOptions()
     {
         Vector2[] positions = subSlot.Positions;
-        int count = subSlot.Count;
+        int count           = 0;
+
+        if (optionsVisible)
+        {
+            count = subSlot.Count;
+        }
+
         optionMoved.Invoke(positions, optionImages, count);
     }
 

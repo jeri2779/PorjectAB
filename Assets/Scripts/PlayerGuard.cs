@@ -16,8 +16,9 @@ public class PlayerGuard : MonoBehaviour
     private UnityEvent<bool> guardChanged;
 
     private float leftSeconds;
+    private bool isLocked;
 
-    public bool IsGuarded => leftSeconds > 0f;
+    public bool IsGuarded => isLocked || leftSeconds > 0f;
     public float LeftSeconds => leftSeconds;
 
     // 무적이 아닌 상태로 시작
@@ -26,10 +27,22 @@ public class PlayerGuard : MonoBehaviour
         enabled = false;
     }
 
-    // 지정된 무적 시간 시작, 시작 알림 발행
+    // 사출, 재등장 중 피격 무시 잠금 설정
+    public void SetLocked(bool locked)
+    {
+        isLocked = locked;
+    }
+
+    // 기본 피격 무적 시간 시작
     public void StartGuard()
     {
-        leftSeconds = guardSeconds;
+        StartGuardFor(guardSeconds);
+    }
+
+    // 지정된 무적 시간 시작, 시작 알림 발행
+    public void StartGuardFor(float seconds)
+    {
+        leftSeconds = seconds;
         enabled     = true;
         guardChanged.Invoke(true);
     }

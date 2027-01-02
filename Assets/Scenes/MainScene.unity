@@ -875,6 +875,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
+--- !u!114 &593591233 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2038391739708961838, guid: f2e8129ca26d3854891a2001987b0a96, type: 3}
+  m_PrefabInstance: {fileID: 593591232}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35ef03809da514c46bbce0784dd5d372, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBulletLoop
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1846,6 +1857,7 @@ GameObject:
   - component: {fileID: 1953772399}
   - component: {fileID: 1953772400}
   - component: {fileID: 1953772401}
+  - component: {fileID: 1953772402}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2209,6 +2221,31 @@ MonoBehaviour:
   blinkInterval: 0.1
   warnSeconds: 0.6
   warnScale: 0.5
+--- !u!114 &1953772402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1953772391}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 715750a8dd0d44cca253aa10e77db2c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRespawn
+  playArea: {fileID: 1665604721}
+  playerHealth: {fileID: 1953772398}
+  playerGuard: {fileID: 1953772400}
+  playerMove: {fileID: 1953772392}
+  playerInput: {fileID: 1953772396}
+  bulletLoop: {fileID: 593591233}
+  shotLoop: {fileID: 1142058308}
+  bodyRenderer: {fileID: 1953772394}
+  ejectSeconds: 0.45
+  enterSeconds: 0.3
+  startRatio: {x: 0.5, y: -0.06}
+  targetRatio: {x: 0.5, y: 0.18}
+  guardSeconds: 2.5
 --- !u!1 &680000001
 GameObject:
   m_ObjectHideFlags: 0

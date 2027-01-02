@@ -80,6 +80,12 @@ public class ShotPool<T> where T : ShotSpec
         shotWeapons[index] = shotWeapons[activeCount];
     }
 
+    // 비행 중인 모든 탄 제거
+    public void ClearShots()
+    {
+        activeCount = 0;
+    }
+
     // 한 묶음 전체가 들어갈 자리를 확인한 뒤 호출
     public void AddVolley(Vector2[] origins, Vector2[] volley, T weapon, Rect limits)
     {

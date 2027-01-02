@@ -51,7 +51,7 @@ public class EnemyBulletLoop : MonoBehaviour
         viewReady.Invoke(bulletCapacity);
     }
 
-    // 이미 쏜 탄 이동, 새 탄 발사, 화면 표시 순서 호출
+    // 이미 쏜 탄 이동, 새 탄 발사, 피격 판정, 화면 표시 순서 호출
     private void LateUpdate()
     {
         float deltaTime        = Time.deltaTime;
@@ -59,8 +59,15 @@ public class EnemyBulletLoop : MonoBehaviour
         Vector2 playerPosition = playerBody.position;
 
         bulletPool.MoveShots(deltaTime);
-        hitRule.ResolveHits(bulletPool, playerHitArea, playerHealth, playerGuard);
         fireRule.FireBullets(enemyList, playerPosition, currentTime);
+        hitRule.ResolveHits(bulletPool, playerHitArea, playerHealth, playerGuard);
+        frameReady.Invoke(bulletPool.Positions, bulletPool.Images, bulletPool.Count);
+    }
+
+    // 화면의 모든 적 탄 제거, 표시 갱신
+    public void ClearBullets()
+    {
+        bulletPool.ClearShots();
         frameReady.Invoke(bulletPool.Positions, bulletPool.Images, bulletPool.Count);
     }
 }
