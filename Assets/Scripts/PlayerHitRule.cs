@@ -42,11 +42,22 @@ public class PlayerHitRule
         return centerGap.sqrMagnitude <= touchSquare;
     }
 
-    // 닿은 적 탄 제거, 기체 체력 1 감소, 무적 시작
+    // 닿은 적 탄 제거, 기체 체력 1 감소, 체력이 남았을 때만 일반 무적 시작
     private void ApplyHit(ShotPool<EnemyBulletData> bulletPool, int bulletIndex, PlayerHealth playerHealth, PlayerGuard playerGuard)
     {
         bulletPool.ReturnShot(bulletIndex);
         playerHealth.TakeDamage(HitDamage);
+        StartHitGuard(playerHealth, playerGuard);
+    }
+
+    // 체력이 남았을 때만 일반 피격 무적 시작
+    private void StartHitGuard(PlayerHealth playerHealth, PlayerGuard playerGuard)
+    {
+        if (playerHealth.IsEmpty)
+        {
+            return;
+        }
+
         playerGuard.StartGuard();
     }
 }

@@ -35,6 +35,13 @@ public class ShotGate
         lastShot = now;
     }
 
+    // 진행 중인 발사 입력, 예약 취소
+    public void CancelShot()
+    {
+        isHeld      = false;
+        shotPending = false;
+    }
+
     // 발사 요청이나 비행 중인 탄이 남았는지 확인
     public bool NeedsTick(int count)
     {
