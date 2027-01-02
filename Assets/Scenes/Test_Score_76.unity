@@ -871,7 +871,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CombatLoop
   playArea: {fileID: 1665604721}
   shotLoop: {fileID: 1142058308}
-  enemySpawner: {fileID: 121984558}
+  enemyList: {fileID: 11400000, guid: 757a7b85909c49b6af140c552e7c60b1, type: 2}
 --- !u!1 &1019686889
 GameObject:
   m_ObjectHideFlags: 0

@@ -11,14 +11,23 @@ public class EnemyDeathRule
     {
         for (int enemyIndex = enemyList.EnemyAreas.Count - 1; enemyIndex >= 0; enemyIndex--)
         {
-            EnemyHitArea enemyArea = enemyList.EnemyAreas[enemyIndex];
+            EnemyHitArea enemyArea  = enemyList.EnemyAreas[enemyIndex];
+            EnemyHealth enemyHealth = enemyArea.EnemyHealth;
 
-            if (enemyArea.EnemyHealth.IsEmpty)
+            if (enemyHealth.IsEmpty)
             {
-                enemyList.RemoveEnemy(enemyArea);
-                EnemyKilled(enemyArea);
-                Object.Destroy(enemyArea.gameObject);
+                KillEnemy(enemyArea);
             }
         }
+    }
+
+    // 적을 비활성화해 목록에서 즉시 해제한 뒤 알림, 파괴 처리
+    private void KillEnemy(EnemyHitArea enemyArea)
+    {
+        GameObject enemyBody = enemyArea.gameObject;
+
+        enemyBody.SetActive(false);
+        EnemyKilled(enemyArea);
+        Object.Destroy(enemyBody);
     }
 }

@@ -13,24 +13,17 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField]
     private Vector2 spawnRatio;
 
-    private readonly EnemyList enemyList = new EnemyList();
-
-    public EnemyList SpawnedEnemies => enemyList;
-
     // 플레이 시작 직후 등장 실행
     private void Awake()
     {
-        EnemyHitArea enemyArea = SpawnEnemy();
-        enemyList.AddEnemy(enemyArea);
+        SpawnEnemy();
     }
 
     // 비율 위치에 적 생성
-    private EnemyHitArea SpawnEnemy()
+    private void SpawnEnemy()
     {
         Vector2 spawnPosition = playArea.GetPosition(spawnRatio);
 
-        GameObject enemyObject = Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
-
-        return enemyObject.GetComponent<EnemyHitArea>();
+        Instantiate(enemyPrefab, spawnPosition, Quaternion.identity);
     }
 }
